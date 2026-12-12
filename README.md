@@ -11,7 +11,7 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 ├── rtl/                        # Mã nguồn RTL 
 │   ├── ascon_axil_wrapper.v    # Wrapper Verilog-2001 Top cho Vivado Block Design
 │   ├── ascon_axil_core.sv      # Wrapper AXI4-Lite 
-│   ├── ascon_core.sv           # Lõi mật mã 4 chế độ 
+│   ├── ascon_core.sv           # Lõi mật mã 4 mode
 │   ├── asconp.sv               # Hoán vị Ascon-p 320-bit 
 │   └── ascon_pkg.sv            # Định nghĩa hằng số IV, mode, padding/mask
 ├── sim/                        # Testbench kiểm chứng RTL & đồng mô phỏng toàn SoC
@@ -36,7 +36,7 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 
 ## 2. Kiến trúc & Cấu hình Hệ thống SoC MicroBlaze (`soc_ascon.bd`)
 
-### 2.1. Sơ đồ khối tổng thể SoC trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
+### 2.1. Sơ đồ khối SoC trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
 
 ```mermaid
 flowchart LR
@@ -73,17 +73,17 @@ flowchart LR
     UART <--> UARTP
 ```
 
-### 2.2. Bản đồ địa chỉ hệ thống (`Address Editor`)
+### 2.2. Address map hệ thống (`Address Editor`)
 
 | Không gian địa chỉ (Master) | Khối / Slave Segment | Base Address | High Address | Range | Vai trò |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | `/microblaze_0/Data` | `dlmb_bram_if_cntlr/SLMB/Mem` | `0x0000_0000` | `0x0000_FFFF` | `64K` | RAM dữ liệu (`.data`, `.bss`, stack) của MicroBlaze |
 | `/microblaze_0/Instruction` | `ilmb_bram_if_cntlr/SLMB/Mem` | `0x0000_0000` | `0x0000_FFFF` | `64K` | Bộ nhớ lệnh (`.vectors`, `.text`) của MicroBlaze |
-| `/microblaze_0/Data` | `ascon_sp800_232_axil_0/S_AXI/reg0` | `0x0001_0000` | `0x0001_0FFF` | `4K` | Bộ tăng tốc phần cứng Ascon 4 chế độ (AXI4-Lite) |
+| `/microblaze_0/Data` | `ascon_sp800_232_axil_0/S_AXI/reg0` | `0x0001_0000` | `0x0001_0FFF` | `4K` | Bộ tăng tốc phần cứng Ascon 4 mode (AXI4-Lite) |
 | `/microblaze_0/Data` | `axi_uartlite_0/S_AXI/Reg` | `0x4060_0000` | `0x4060_FFFF` | `64K` | Giao tiếp nối tiếp UART (`TX_FIFO` tại `0x4060_0004`) |
 | `/microblaze_0/Data` | `axi_timer_0/S_AXI/Reg` | `0x41C0_0000` | `0x41C0_FFFF` | `64K` | Bộ đếm chu kỳ phần cứng 32-bit (`TCR0` tại `0x41C0_0008`) |
 
-> **Thiết kế phân vùng địa chỉ:** `Local Memory` được cấu hình đúng **`64K` (`0x0000_0000 – 0x0000_FFFF`)** để vừa chứa dư dả chương trình benchmark (`~22 KB` cho bản `xsim`, `~42 KB` cho bản kit `4096 B`) vừa nằm sát dưới `ascon_sp800_232_axil_0` (`0x0001_0000`) mà không chồng lấn địa chỉ.
+> **Thiết kế phân vùng địa chỉ:** `Local Memory` được cấu hình đúng **`64K` (`0x0000_0000 – 0x0000_FFFF`)** để vừa chứa chương trình benchmark (`~22 KB` cho bản `xsim`, `~42 KB` cho bản kit `4096 B`) vừa nằm dưới `ascon_sp800_232_axil_0` (`0x0001_0000`) mà không chồng lấn địa chỉ.
 
 ### 2.3. Cấu hình chi tiết các khối IP trong SoC
 
@@ -97,7 +97,7 @@ flowchart LR
 - **`axi_timer_0` (`AXI Timer 2.0`):**
   - Tắt Timer 2 (`CONFIG.enable_timer2 = 0`) để tiết kiệm tài nguyên; Timer 0 chạy chế độ **Up-Counter 32-bit tự do ở `100 MHz`** (đo tối đa `42,95 giây` trước khi tràn) dùng để bấm giờ chính xác từng chu kỳ cho cả Pure SW và HW/SW Co-design.
 
-### 2.4. Bản đồ thanh ghi nội bộ của IP Ascon (`Base = 0x0001_0000`)
+### 2.4. Register map nội bộ của IP Ascon (`Base = 0x0001_0000`)
 
 | Offset | Tên thanh ghi | R/W | Mô tả trường bit |
 | :---: | :--- | :---: | :--- |
@@ -114,14 +114,14 @@ flowchart LR
 
 ## 3. Kết quả thực nghiệm trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
 
-### 3.1. Tài nguyên, Tần số & Điện năng (Post-Implementation)
+### 3.1. Tài nguyên, Tần số & Điện năng (Kiểm tra trên Post-Implementation)
 
 | Cấu hình | Slice LUTs | Slice FFs | BRAM36 | DSP | WNS (@ 100 MHz) | Fmax | Công suất |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **IP Ascon 4-Mode (OOC Standalone)** | `1.758` (1,31%) | `807` (0,30%) | `0` | `0` | `+0.182 ns` | `101.85 MHz` | `39 mW` dynamic (`161 mW` total) |
 | **Toàn hệ thống MicroBlaze SoC** | `3.315` (2,48%) | `2.360` (0,88%) | `4` (16 KB RAM) | `0` | `+0.523 ns` | `105.50 MHz` | `279 mW` total (`32 mW` riêng Ascon IP) |
 
-- **Kiểm chứng NIST KAT:** PASS **200/200** vector ở cả 4 mức (*Behavioral*, *Post-Synthesis*, *Post-Implementation Functional*, và *Post-Implementation Timing SDF*).
+- **Kiểm chứng NIST KAT:** PASS **200/200** vector ở cả 4 mức (*Behavioral*, *Post-Synthesis* và *Post-Implementation*).
 
 ### 3.2. So sánh hiệu năng Pure SW vs. HW/SW Co-design (Đo trực tiếp trên Vivado `xsim` bằng `AXI Timer @ 100 MHz`)
 
@@ -146,14 +146,12 @@ flowchart LR
 ---
 
 ## 4. Hướng dẫn Clone & Chạy lại trên máy khác (Yêu cầu: Vivado 2025.1+)
-
-> **Lưu ý trên Windows PowerShell:** Nếu chưa thêm Vivado vào biến môi trường `PATH`, chạy trước 1 dòng sau (đổi đường dẫn theo máy bạn):
 > ```powershell
 > $VIVADO = "C:\Xilinx\Vivado\2025.1"   # Thay bằng thư mục cài Vivado trên máy bạn
 > $env:PATH = "$VIVADO\bin;$VIVADO\..\gnu\microblaze\nt\bin;" + $env:PATH
 > ```
 
-### Luồng 1: Chạy kiểm chứng RTL `200/200` NIST KAT (~10 giây)
+### Luồng 1: Chạy kiểm chứng RTL
 ```bash
 xvlog -sv rtl/ascon_pkg.sv rtl/asconp.sv rtl/ascon_core.sv rtl/ascon_axil_core.sv
 xvlog rtl/ascon_axil_wrapper.v
@@ -168,12 +166,12 @@ vivado -mode batch -source scripts/synth_ooc_artix7.tcl
 vivado -mode batch -source scripts/package_ascon_axil.tcl
 ```
 
-### Luồng 3: Tái dựng toàn bộ SoC MicroBlaze & Chạy Benchmark SW vs. HW/SW (`xsim`)
-1. Dựng project SoC tự động (tạo `build_soc/Ascon_SoC.xpr`, tự nối Block Design + gắn `tb_soc_benchmark.sv` + nạp sẵn `sw/ascon_bench.elf`):
+### Luồng 3: Xây dựng toàn bộ SoC MicroBlaze & Chạy Benchmark SW vs. HW/SW (`xsim`)
+1. Xây dựng project SoC:
    ```bash
    vivado -mode batch -source scripts/create_soc_ascon.tcl
    ```
-2. Mở `build_soc/Ascon_SoC.xpr` bằng **Vivado** → bấm **`Run Simulation → Run Behavioral Simulation`** → gõ **`run all`** trong **Tcl Console** để thu lại đầy đủ bảng 15/15 phép đo.
+2. Mở `build_soc/Ascon_SoC.xpr` bằng **Vivado** → bấm **`Run Simulation → Run Behavioral Simulation`** → gõ **`run all`** trong **Tcl Console** để thu lại đầy đủ bảng so sánh.
 3. *(Tùy chọn)* Nếu muốn sửa code C trong `sw/main_benchmark_sim.c` và biên dịch lại `sw/ascon_bench.elf` bằng `mb-gcc` đi kèm Vivado:
    ```powershell
    mb-gcc -mlittle-endian "-mcpu=v11.0" -mxl-soft-mul -mxl-soft-div -O2 -nostdlib -ffreestanding `
