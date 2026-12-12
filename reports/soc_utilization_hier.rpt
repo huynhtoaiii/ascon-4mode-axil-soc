@@ -1,0 +1,37 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1.1 (win64) Build 6233196 Thu Sep 11 21:27:30 MDT 2025
+| Date         : Sat Dec 12 16:56:39 2026
+| Host         : DESKTOP-QNPNFBR running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 2 -file d:/Antigravity/Ascon/reports/soc_utilization_hier.rpt
+| Design       : soc_ascon_wrapper
+| Device       : xc7a15tcpg236-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------------------+------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|          Instance          |               Module               | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++----------------------------+------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| soc_ascon_wrapper          |                              (top) |       3619 |       3480 |      64 |   75 | 2588 |     16 |      0 |          0 |
+|   (soc_ascon_wrapper)      |                              (top) |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|   soc_ascon_i              |                          soc_ascon |       3619 |       3480 |      64 |   75 | 2588 |     16 |      0 |          0 |
+|     microblaze_0           |           soc_ascon_microblaze_0_0 |       1050 |        932 |      64 |   54 |  929 |      0 |      0 |          0 |
+|     ascon_sp800_232_axil_0 | soc_ascon_ascon_sp800_232_axil_0_0 |       1759 |       1759 |       0 |    0 |  807 |      0 |      0 |          0 |
+|     axi_smc                |                soc_ascon_axi_smc_0 |        388 |        387 |       0 |    1 |  409 |      0 |      0 |          0 |
+|     axi_timer_0            |            soc_ascon_axi_timer_0_0 |        196 |        196 |       0 |    0 |  172 |      0 |      0 |          0 |
+|     axi_uartlite_0         |         soc_ascon_axi_uartlite_0_0 |         92 |         82 |       0 |   10 |  109 |      0 |      0 |          0 |
+|     mdm_1                  |                  soc_ascon_mdm_1_0 |         93 |         86 |       0 |    7 |  110 |      0 |      0 |          0 |
++----------------------------+------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

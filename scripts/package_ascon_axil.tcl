@@ -4,7 +4,7 @@
 
 set ip_name  "ascon_sp800_232_axil"
 set version  "v1_0"
-set part     "xc7a200tfbv676-1" ;# Artix-7 XC7A200T-1FBV676
+set part     "xc7a15tcpg236-1" ;# Artix-7 XC7A15T-1CPG236
 set ip_dir   "./ip_repo/${ip_name}_${version}"
 
 create_project $ip_name $ip_dir -part $part -force

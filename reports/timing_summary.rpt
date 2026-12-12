@@ -1,11 +1,11 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.1.1 (win64) Build 6233196 Thu Sep 11 21:27:30 MDT 2025
-| Date         : Tue Dec  1 21:09:49 2026
+| Date         : Sat Dec 12 16:45:38 2026
 | Host         : DESKTOP-QNPNFBR running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file ./build_ooc_V1/timing_summary.rpt
 | Design       : ascon_axil_wrapper
-| Device       : 7a200t-fbv676
+| Device       : 7a15t-cpg236
 | Speed File   : -1  PRODUCTION 1.23 2018-06-13
 | Design State : Routed
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -138,7 +138,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      0.182        0.000                      0                 2027        0.144        0.000                      0                 2027        4.500        0.000                       0                   807  
+      0.575        0.000                      0                 2026        0.144        0.000                      0                 2026        4.500        0.000                       0                   807  
 
 
 All user specified timing constraints are met.
@@ -161,7 +161,7 @@ s_axi_aclk  {0.000 5.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-s_axi_aclk          0.182        0.000                      0                 1553        0.144        0.000                      0                 1553        4.500        0.000                       0                   807  
+s_axi_aclk          0.575        0.000                      0                 2026        0.144        0.000                      0                 2026        4.500        0.000                       0                   807  
 
 
 ------------------------------------------------------------------------------------------------
@@ -178,9 +178,8 @@ From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS
 | -----------------------
 ------------------------------------------------------------------------------------------------
 
-Path Group         From Clock         To Clock               WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
-----------         ----------         --------               -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
-**async_default**  s_axi_aclk         s_axi_aclk               3.813        0.000                      0                  474        0.723        0.000                      0                  474  
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
 
 
 ------------------------------------------------------------------------------------------------
@@ -193,7 +192,7 @@ Path Group         From Clock         To Clock               WNS(ns)      TNS(ns
 From Clock:  s_axi_aclk
   To Clock:  s_axi_aclk
 
-Setup :            0  Failing Endpoints,  Worst Slack        0.182ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.575ns,  Total Violation        0.000ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.144ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        4.500ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
@@ -201,16 +200,16 @@ PW    :            0  Failing Endpoints,  Worst Slack        4.500ns,  Total Vio
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.182ns  (required time - arrival time)
-  Source:                 u_ascon_axil_core/u_ascon_core/word_cnt_q_reg[1]/C
-                            (rising edge-triggered cell FDCE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][24]/D
-                            (rising edge-triggered cell FDCE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
+Slack (MET) :             0.575ns  (required time - arrival time)
+  Source:                 u_ascon_axil_core/u_ascon_core/word_cnt_q_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][3]/D
+                            (rising edge-triggered cell FDRE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             s_axi_aclk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (s_axi_aclk rise@10.000ns - s_axi_aclk rise@0.000ns)
-  Data Path Delay:        9.763ns  (logic 2.413ns (24.715%)  route 7.350ns (75.285%))
-  Logic Levels:           9  (LUT3=1 LUT4=2 LUT5=1 LUT6=5)
+  Data Path Delay:        9.372ns  (logic 2.657ns (28.349%)  route 6.715ns (71.651%))
+  Logic Levels:           10  (LUT3=1 LUT4=3 LUT5=1 LUT6=5)
   Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
     Source Clock Delay      (SCD):    0.973ns
@@ -227,44 +226,46 @@ Slack (MET) :             0.182ns  (required time - arrival time)
                                                       0.000     0.000 r  
                                                       0.000     0.000 r  s_axi_aclk (IN)
                          net (fo=806, unset)          0.973     0.973    u_ascon_axil_core/u_ascon_core/s_axi_aclk
-    SLICE_X129Y109       FDCE                                         r  u_ascon_axil_core/u_ascon_core/word_cnt_q_reg[1]/C
+    SLICE_X9Y83          FDRE                                         r  u_ascon_axil_core/u_ascon_core/word_cnt_q_reg[2]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X129Y109       FDCE (Prop_fdce_C_Q)         0.456     1.429 r  u_ascon_axil_core/u_ascon_core/word_cnt_q_reg[1]/Q
-                         net (fo=23, routed)          1.011     2.440    u_ascon_axil_core/u_ascon_core/word_cnt_q[1]
-    SLICE_X129Y111       LUT6 (Prop_lut6_I0_O)        0.124     2.564 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][31]_i_16/O
-                         net (fo=70, routed)          1.352     3.916    u_ascon_axil_core/u_ascon_core/lane_idx[0]
-    SLICE_X128Y126       LUT6 (Prop_lut6_I2_O)        0.124     4.040 r  u_ascon_axil_core/u_ascon_core/bdo_buf_data[24]_i_6/O
-                         net (fo=1, routed)           0.660     4.700    u_ascon_axil_core/u_ascon_core/bdo_buf_data[24]_i_6_n_0
-    SLICE_X128Y125       LUT6 (Prop_lut6_I4_O)        0.124     4.824 r  u_ascon_axil_core/u_ascon_core/bdo_buf_data[24]_i_2/O
-                         net (fo=7, routed)           0.989     5.813    u_ascon_axil_core/u_ascon_core/in2[24]
-    SLICE_X112Y120       LUT5 (Prop_lut5_I1_O)        0.116     5.929 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][24]_i_9/O
-                         net (fo=1, routed)           0.661     6.591    u_ascon_axil_core/u_ascon_core/pad2_return[24]
-    SLICE_X113Y120       LUT6 (Prop_lut6_I3_O)        0.328     6.919 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][24]_i_8/O
-                         net (fo=1, routed)           0.598     7.516    u_ascon_axil_core/u_ascon_core/state_q[4][1][24]_i_8_n_0
-    SLICE_X112Y120       LUT4 (Prop_lut4_I0_O)        0.117     7.633 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][24]_i_4/O
-                         net (fo=12, routed)          1.127     8.760    u_ascon_axil_core/u_ascon_core/state_slice_nx[24]
-    SLICE_X128Y127       LUT3 (Prop_lut3_I2_O)        0.341     9.101 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][24]_i_5/O
-                         net (fo=5, routed)           0.653     9.754    u_ascon_axil_core/u_ascon_core/state_d_reg[0][1]_18[24]
-    SLICE_X129Y126       LUT4 (Prop_lut4_I0_O)        0.357    10.111 r  u_ascon_axil_core/u_ascon_core/state_q[0][1][24]_i_4/O
-                         net (fo=1, routed)           0.299    10.410    u_ascon_axil_core/u_ascon_core/state_q[0][1][24]_i_4_n_0
-    SLICE_X129Y125       LUT6 (Prop_lut6_I3_O)        0.326    10.736 r  u_ascon_axil_core/u_ascon_core/state_q[0][1][24]_i_1/O
-                         net (fo=1, routed)           0.000    10.736    u_ascon_axil_core/u_ascon_core/state_d[0][1]_11[24]
-    SLICE_X129Y125       FDCE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][24]/D
+    SLICE_X9Y83          FDRE (Prop_fdre_C_Q)         0.419     1.392 r  u_ascon_axil_core/u_ascon_core/word_cnt_q_reg[2]/Q
+                         net (fo=17, routed)          1.050     2.442    u_ascon_axil_core/u_ascon_core/word_cnt_q_reg[2]
+    SLICE_X11Y81         LUT5 (Prop_lut5_I1_O)        0.299     2.741 r  u_ascon_axil_core/u_ascon_core/state_q[2][1][31]_i_7/O
+                         net (fo=1, routed)           0.149     2.890    u_ascon_axil_core/u_ascon_core/state_q[2][1][31]_i_7_n_0
+    SLICE_X11Y81         LUT6 (Prop_lut6_I3_O)        0.124     3.014 r  u_ascon_axil_core/u_ascon_core/state_q[2][1][31]_i_4/O
+                         net (fo=71, routed)          1.075     4.089    u_ascon_axil_core/u_ascon_core/lane_idx[1]
+    SLICE_X9Y70          LUT6 (Prop_lut6_I3_O)        0.124     4.213 r  u_ascon_axil_core/u_ascon_core/bdo_buf_data[3]_i_4/O
+                         net (fo=1, routed)           0.596     4.809    u_ascon_axil_core/u_ascon_core/bdo_buf_data[3]_i_4_n_0
+    SLICE_X9Y68          LUT6 (Prop_lut6_I4_O)        0.124     4.933 r  u_ascon_axil_core/u_ascon_core/bdo_buf_data[3]_i_2/O
+                         net (fo=7, routed)           0.760     5.693    u_ascon_axil_core/u_ascon_core/in2[3]
+    SLICE_X2Y68          LUT4 (Prop_lut4_I3_O)        0.116     5.809 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][3]_i_9/O
+                         net (fo=1, routed)           0.452     6.261    u_ascon_axil_core/u_ascon_core/pad2_return[3]
+    SLICE_X2Y68          LUT6 (Prop_lut6_I3_O)        0.328     6.589 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][3]_i_7/O
+                         net (fo=1, routed)           0.678     7.267    u_ascon_axil_core/u_ascon_core/state_q[4][1][3]_i_7_n_0
+    SLICE_X3Y68          LUT4 (Prop_lut4_I0_O)        0.118     7.385 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][3]_i_4/O
+                         net (fo=12, routed)          0.758     8.142    u_ascon_axil_core/u_ascon_core/state_slice_nx[3]
+    SLICE_X7Y65          LUT3 (Prop_lut3_I2_O)        0.321     8.463 r  u_ascon_axil_core/u_ascon_core/state_q[4][1][3]_i_5/O
+                         net (fo=5, routed)           1.043     9.507    u_ascon_axil_core/u_ascon_core/state_d_reg[0][1]_18[3]
+    SLICE_X9Y69          LUT4 (Prop_lut4_I0_O)        0.358     9.865 r  u_ascon_axil_core/u_ascon_core/state_q[0][1][3]_i_4/O
+                         net (fo=1, routed)           0.154    10.019    u_ascon_axil_core/u_ascon_core/state_q[0][1][3]_i_4_n_0
+    SLICE_X9Y69          LUT6 (Prop_lut6_I3_O)        0.326    10.345 r  u_ascon_axil_core/u_ascon_core/state_q[0][1][3]_i_1/O
+                         net (fo=1, routed)           0.000    10.345    u_ascon_axil_core/u_ascon_core/state_d[0][1]_11[3]
+    SLICE_X9Y69          FDRE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][3]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock s_axi_aclk rise edge)
                                                      10.000    10.000 r  
                                                       0.000    10.000 r  s_axi_aclk (IN)
                          net (fo=806, unset)          0.924    10.924    u_ascon_axil_core/u_ascon_core/s_axi_aclk
-    SLICE_X129Y125       FDCE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][24]/C
+    SLICE_X9Y69          FDRE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][3]/C
                          clock pessimism              0.000    10.924    
                          clock uncertainty           -0.035    10.889    
-    SLICE_X129Y125       FDCE (Setup_fdce_C_D)        0.029    10.918    u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][24]
+    SLICE_X9Y69          FDRE (Setup_fdre_C_D)        0.031    10.920    u_ascon_axil_core/u_ascon_core/state_q_reg[0][1][3]
   -------------------------------------------------------------------
-                         required time                         10.918    
-                         arrival time                         -10.736    
+                         required time                         10.920    
+                         arrival time                         -10.345    
   -------------------------------------------------------------------
-                         slack                                  0.182    
+                         slack                                  0.575    
 
 
 
@@ -273,10 +274,10 @@ Slack (MET) :             0.182ns  (required time - arrival time)
 Min Delay Paths
 --------------------------------------------------------------------------------------
 Slack (MET) :             0.144ns  (arrival time - required time)
-  Source:                 u_ascon_axil_core/u_ascon_core/key_q_reg[3][2]/C
-                            (rising edge-triggered cell FDCE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            u_ascon_axil_core/u_ascon_core/state_q_reg[3][1][2]/D
-                            (rising edge-triggered cell FDCE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Source:                 u_ascon_axil_core/u_ascon_core/key_q_reg[2][31]/C
+                            (rising edge-triggered cell FDRE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_ascon_axil_core/u_ascon_core/state_q_reg[3][0][31]/D
+                            (rising edge-triggered cell FDRE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             s_axi_aclk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (s_axi_aclk rise@0.000ns - s_axi_aclk rise@0.000ns)
@@ -293,22 +294,22 @@ Slack (MET) :             0.144ns  (arrival time - required time)
                                                       0.000     0.000 r  
                                                       0.000     0.000 r  s_axi_aclk (IN)
                          net (fo=806, unset)          0.410     0.410    u_ascon_axil_core/u_ascon_core/s_axi_aclk
-    SLICE_X137Y116       FDCE                                         r  u_ascon_axil_core/u_ascon_core/key_q_reg[3][2]/C
+    SLICE_X9Y74          FDRE                                         r  u_ascon_axil_core/u_ascon_core/key_q_reg[2][31]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X137Y116       FDCE (Prop_fdce_C_Q)         0.141     0.551 r  u_ascon_axil_core/u_ascon_core/key_q_reg[3][2]/Q
-                         net (fo=3, routed)           0.099     0.650    u_ascon_axil_core/u_ascon_core/p_0_in3_in[34]
-    SLICE_X136Y116       LUT6 (Prop_lut6_I5_O)        0.045     0.695 r  u_ascon_axil_core/u_ascon_core/state_q[3][1][2]_i_1/O
-                         net (fo=1, routed)           0.000     0.695    u_ascon_axil_core/u_ascon_core/state_d[3][1]_8[2]
-    SLICE_X136Y116       FDCE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[3][1][2]/D
+    SLICE_X9Y74          FDRE (Prop_fdre_C_Q)         0.141     0.551 r  u_ascon_axil_core/u_ascon_core/key_q_reg[2][31]/Q
+                         net (fo=3, routed)           0.099     0.650    u_ascon_axil_core/u_ascon_core/p_0_in3_in[31]
+    SLICE_X8Y74          LUT6 (Prop_lut6_I5_O)        0.045     0.695 r  u_ascon_axil_core/u_ascon_core/state_q[3][0][31]_i_2/O
+                         net (fo=1, routed)           0.000     0.695    u_ascon_axil_core/u_ascon_core/state_d[3][0]_7[31]
+    SLICE_X8Y74          FDRE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[3][0][31]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock s_axi_aclk rise edge)
                                                       0.000     0.000 r  
                                                       0.000     0.000 r  s_axi_aclk (IN)
                          net (fo=806, unset)          0.432     0.432    u_ascon_axil_core/u_ascon_core/s_axi_aclk
-    SLICE_X136Y116       FDCE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[3][1][2]/C
+    SLICE_X8Y74          FDRE                                         r  u_ascon_axil_core/u_ascon_core/state_q_reg[3][0][31]/C
                          clock pessimism              0.000     0.432    
-    SLICE_X136Y116       FDCE (Hold_fdce_C_D)         0.120     0.552    u_ascon_axil_core/u_ascon_core/state_q_reg[3][1][2]
+    SLICE_X8Y74          FDRE (Hold_fdre_C_D)         0.120     0.552    u_ascon_axil_core/u_ascon_core/state_q_reg[3][0][31]
   -------------------------------------------------------------------
                          required time                         -0.552    
                          arrival time                           0.695    
@@ -326,124 +327,10 @@ Waveform(ns):       { 0.000 5.000 }
 Period(ns):         10.000
 Sources:            { s_axi_aclk }
 
-Check Type        Corner  Lib Pin  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location        Pin
-Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X107Y107  u_ascon_axil_core/aw_seen_reg/C
-Low Pulse Width   Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X107Y107  u_ascon_axil_core/aw_seen_reg/C
-High Pulse Width  Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X107Y107  u_ascon_axil_core/aw_seen_reg/C
-
-
-
----------------------------------------------------------------------------------------------------
-Path Group:  **async_default**
-From Clock:  s_axi_aclk
-  To Clock:  s_axi_aclk
-
-Setup :            0  Failing Endpoints,  Worst Slack        3.813ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.723ns,  Total Violation        0.000ns
----------------------------------------------------------------------------------------------------
-
-
-Max Delay Paths
---------------------------------------------------------------------------------------
-Slack (MET) :             3.813ns  (required time - arrival time)
-  Source:                 u_ascon_axil_core/soft_rst_q_reg/C
-                            (rising edge-triggered cell FDRE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            u_ascon_axil_core/u_ascon_core/key_q_reg[2][19]/CLR
-                            (recovery check against rising-edge clock s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Path Group:             **async_default**
-  Path Type:              Recovery (Max at Slow Process Corner)
-  Requirement:            10.000ns  (s_axi_aclk rise@10.000ns - s_axi_aclk rise@0.000ns)
-  Data Path Delay:        5.698ns  (logic 0.642ns (11.267%)  route 5.056ns (88.733%))
-  Logic Levels:           1  (LUT2=1)
-  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
-    Source Clock Delay      (SCD):    0.973ns
-    Clock Pessimism Removal (CPR):    0.000ns
-  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
-    Total System Jitter     (TSJ):    0.071ns
-    Total Input Jitter      (TIJ):    0.000ns
-    Discrete Jitter          (DJ):    0.000ns
-    Phase Error              (PE):    0.000ns
-
-    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
-  -------------------------------------------------------------------    -------------------
-                         (clock s_axi_aclk rise edge)
-                                                      0.000     0.000 r  
-                                                      0.000     0.000 r  s_axi_aclk (IN)
-                         net (fo=806, unset)          0.973     0.973    u_ascon_axil_core/s_axi_aclk
-    SLICE_X112Y109       FDRE                                         r  u_ascon_axil_core/soft_rst_q_reg/C
-  -------------------------------------------------------------------    -------------------
-    SLICE_X112Y109       FDRE (Prop_fdre_C_Q)         0.518     1.491 f  u_ascon_axil_core/soft_rst_q_reg/Q
-                         net (fo=1, routed)           0.519     2.010    u_ascon_axil_core/u_ascon_core/soft_rst_q
-    SLICE_X112Y109       LUT2 (Prop_lut2_I0_O)        0.124     2.134 f  u_ascon_axil_core/u_ascon_core/fsm_q[4]_i_2/O
-                         net (fo=474, routed)         4.537     6.671    u_ascon_axil_core/u_ascon_core/core_rst
-    SLICE_X129Y126       FDCE                                         f  u_ascon_axil_core/u_ascon_core/key_q_reg[2][19]/CLR
-  -------------------------------------------------------------------    -------------------
-
-                         (clock s_axi_aclk rise edge)
-                                                     10.000    10.000 r  
-                                                      0.000    10.000 r  s_axi_aclk (IN)
-                         net (fo=806, unset)          0.924    10.924    u_ascon_axil_core/u_ascon_core/s_axi_aclk
-    SLICE_X129Y126       FDCE                                         r  u_ascon_axil_core/u_ascon_core/key_q_reg[2][19]/C
-                         clock pessimism              0.000    10.924    
-                         clock uncertainty           -0.035    10.889    
-    SLICE_X129Y126       FDCE (Recov_fdce_C_CLR)     -0.405    10.484    u_ascon_axil_core/u_ascon_core/key_q_reg[2][19]
-  -------------------------------------------------------------------
-                         required time                         10.484    
-                         arrival time                          -6.671    
-  -------------------------------------------------------------------
-                         slack                                  3.813    
-
-
-
-
-
-Min Delay Paths
---------------------------------------------------------------------------------------
-Slack (MET) :             0.723ns  (arrival time - required time)
-  Source:                 u_ascon_axil_core/soft_rst_q_reg/C
-                            (rising edge-triggered cell FDRE clocked by s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            u_ascon_axil_core/u_ascon_core/auth_valid_q_reg/CLR
-                            (removal check against rising-edge clock s_axi_aclk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Path Group:             **async_default**
-  Path Type:              Removal (Min at Fast Process Corner)
-  Requirement:            0.000ns  (s_axi_aclk rise@0.000ns - s_axi_aclk rise@0.000ns)
-  Data Path Delay:        0.653ns  (logic 0.209ns (32.020%)  route 0.444ns (67.980%))
-  Logic Levels:           1  (LUT2=1)
-  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    0.432ns
-    Source Clock Delay      (SCD):    0.410ns
-    Clock Pessimism Removal (CPR):    -0.000ns
-
-    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
-  -------------------------------------------------------------------    -------------------
-                         (clock s_axi_aclk rise edge)
-                                                      0.000     0.000 r  
-                                                      0.000     0.000 r  s_axi_aclk (IN)
-                         net (fo=806, unset)          0.410     0.410    u_ascon_axil_core/s_axi_aclk
-    SLICE_X112Y109       FDRE                                         r  u_ascon_axil_core/soft_rst_q_reg/C
-  -------------------------------------------------------------------    -------------------
-    SLICE_X112Y109       FDRE (Prop_fdre_C_Q)         0.164     0.574 f  u_ascon_axil_core/soft_rst_q_reg/Q
-                         net (fo=1, routed)           0.163     0.737    u_ascon_axil_core/u_ascon_core/soft_rst_q
-    SLICE_X112Y109       LUT2 (Prop_lut2_I0_O)        0.045     0.782 f  u_ascon_axil_core/u_ascon_core/fsm_q[4]_i_2/O
-                         net (fo=474, routed)         0.281     1.063    u_ascon_axil_core/u_ascon_core/core_rst
-    SLICE_X122Y108       FDCE                                         f  u_ascon_axil_core/u_ascon_core/auth_valid_q_reg/CLR
-  -------------------------------------------------------------------    -------------------
-
-                         (clock s_axi_aclk rise edge)
-                                                      0.000     0.000 r  
-                                                      0.000     0.000 r  s_axi_aclk (IN)
-                         net (fo=806, unset)          0.432     0.432    u_ascon_axil_core/u_ascon_core/s_axi_aclk
-    SLICE_X122Y108       FDCE                                         r  u_ascon_axil_core/u_ascon_core/auth_valid_q_reg/C
-                         clock pessimism              0.000     0.432    
-    SLICE_X122Y108       FDCE (Remov_fdce_C_CLR)     -0.092     0.340    u_ascon_axil_core/u_ascon_core/auth_valid_q_reg
-  -------------------------------------------------------------------
-                         required time                         -0.340    
-                         arrival time                           1.063    
-  -------------------------------------------------------------------
-                         slack                                  0.723    
-
-
+Check Type        Corner  Lib Pin  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location     Pin
+Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X2Y87  u_ascon_axil_core/aw_seen_reg/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X2Y87  u_ascon_axil_core/aw_seen_reg/C
+High Pulse Width  Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X2Y87  u_ascon_axil_core/aw_seen_reg/C
 
 
 

@@ -748,7 +748,7 @@
       <xilinx:displayName>Ascon NIST SP 800-232 (4 Modes) AXI4-Lite</xilinx:displayName>
       <xilinx:definitionSource>package_project</xilinx:definitionSource>
       <xilinx:coreRevision>1</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-12-01T16:54:01Z</xilinx:coreCreationDateTime>
+      <xilinx:coreCreationDateTime>2026-12-12T09:45:50Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2025.1.1</xilinx:xilinxVersion>

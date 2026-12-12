@@ -8,7 +8,7 @@
 #
 # Output:
 #   build_soc/Ascon_SoC.xpr  (ready for Behavioral Simulation with ascon_bench.elf
-#                             and Synthesis/Implementation on xc7a200tfbv676-1)
+#                             and Synthesis/Implementation on xc7a15tcpg236-1)
 # ==============================================================================
 
 set repo_root [file normalize [file join [file dirname [info script]] ".."]]
@@ -18,7 +18,7 @@ set tb_file   [file join $repo_root "sim" "tb_soc_benchmark.sv"]
 set elf_file  [file join $repo_root "sw" "ascon_bench.elf"]
 
 puts "=== \[1/6\] Creating Vivado Project in $proj_dir ==="
-create_project Ascon_SoC $proj_dir -part xc7a200tfbv676-1 -force
+create_project Ascon_SoC $proj_dir -part xc7a15tcpg236-1 -force
 set_property ip_repo_paths [list $ip_dir] [current_project]
 update_ip_catalog -rebuild
 

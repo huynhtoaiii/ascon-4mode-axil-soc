@@ -10,7 +10,7 @@ if {[current_project -quiet] ne ""} {
     error "Hay dong Project dang mo (File -> Close Project) hoac chay bang PowerShell: vivado -mode batch -source scripts/synth_ooc_artix7.tcl"
 }
 
-set part        "xc7a200tfbv676-1" ;# Artix-7 XC7A200T-1FBV676
+set part        "xc7a15tcpg236-1" ;# Artix-7 XC7A15T-1CPG236
 set variant     "V1"               ;# V1 (1 rnd/clk), V2 (2 rnd/clk), or V3 (4 rnd/clk)
 set target_clk  10.0               ;# 10 ns = 100 MHz
 set out_dir     "./build_ooc_${variant}"

@@ -1,6 +1,6 @@
 # 4-Mode Ascon (NIST SP 800-232) Hardware Accelerator & Artix-7 MicroBlaze SoC
 
-Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc phần cứng mật mã nhẹ **Ascon theo chuẩn NIST SP 800-232** hỗ trợ đầy đủ **4 chế độ** (**Ascon-AEAD128**, **Ascon-Hash256**, **Ascon-XOF128**, **Ascon-CXOF128**) qua giao tiếp **AXI4-Lite 32-bit**, tích hợp vào hệ thống **SoC MicroBlaze** trên FPGA **Xilinx Artix-7 (`xc7a200tfbv676-1`)** và so sánh hiệu năng **Pure Software vs. HW/SW Co-design**.
+Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc phần cứng mật mã nhẹ **Ascon theo chuẩn NIST SP 800-232** hỗ trợ đầy đủ **4 chế độ** (**Ascon-AEAD128**, **Ascon-Hash256**, **Ascon-XOF128**, **Ascon-CXOF128**) qua giao tiếp **AXI4-Lite 32-bit**, tích hợp vào hệ thống **SoC MicroBlaze** trên FPGA **Xilinx Artix-7 (`xc7a15tcpg236-1`)** và so sánh hiệu năng **Pure Software vs. HW/SW Co-design**.
 
 ---
 
@@ -26,17 +26,17 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 ├── kat/                        # 4 bộ vector kiểm chứng chính thức NIST SP 800-232
 ├── ip_repo/                    # IP đóng gói sẵn chuẩn Vivado
 ├── scripts/                    # Script tự động hóa (tổng hợp OOC, đóng gói IP, dựng SoC)
-│   ├── synth_ooc_artix7.tcl    # Tổng hợp & đi dây OOC trên xc7a200tfbv676-1 @ 100 MHz
+│   ├── synth_ooc_artix7.tcl    # Tổng hợp & đi dây OOC trên xc7a15tcpg236-1 @ 100 MHz
 │   ├── package_ascon_axil.tcl  # Đóng gói IP sạch cho Vivado Block Design
 │   └── create_soc_ascon.tcl    # Tái dựng toàn bộ project MicroBlaze SoC + gắn testbench/ELF
-└── reports/                    # Báo cáo Post-Route (utilization.rpt, timing_summary.rpt, power.rpt)
+└── reports/                    # Báo cáo Post-Route trên xc7a15tcpg236-1 (OOC IP & toàn SoC)
 ```
 
 ---
 
 ## 2. Kiến trúc & Cấu hình Hệ thống SoC MicroBlaze (`soc_ascon.bd`)
 
-### 2.1. Sơ đồ khối SoC trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
+### 2.1. Sơ đồ khối SoC trên Artix-7 (`xc7a15tcpg236-1 @ 100 MHz`)
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
         UARTP["uart_rtl_0 (RX/TX)"]
     end
 
-    subgraph SOC["soc_ascon.bd (Artix-7 xc7a200tfbv676-1)"]
+    subgraph SOC["soc_ascon.bd (Artix-7 xc7a15tcpg236-1)"]
         CW["clk_wiz_0 (MMCM 100 MHz)"]
         PSR["rst_clk_wiz_0_100M"]
         MB["microblaze_0 (32-bit Little-Endian)"]
@@ -112,18 +112,30 @@ flowchart LR
 
 ---
 
-## 3. Kết quả thực nghiệm trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
+## 3. Kết quả thực nghiệm trên Artix-7 (`xc7a15tcpg236-1 @ 100 MHz`)
 
 ### 3.1. Tài nguyên, Tần số & Điện năng (Kiểm tra trên Post-Implementation)
 
-| Cấu hình | Slice LUTs | Slice FFs | BRAM36 | DSP | WNS (@ 100 MHz) | Fmax | Công suất |
+| Cấu hình (`xc7a15tcpg236-1`) | Slice LUTs (`10.400`) | Slice FFs (`20.800`) | BRAM36 (`25`) | DSP (`45`) | WNS (@ 100 MHz) | Fmax | Công suất (Dynamic / Static / Total) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **IP Ascon 4-Mode (OOC Standalone)** | `1.758` (1,31%) | `807` (0,30%) | `0` | `0` | `+0.182 ns` | `101.85 MHz` | `39 mW` dynamic (`161 mW` total) |
-| **Toàn hệ thống MicroBlaze SoC** | `3.315` (2,48%) | `2.360` (0,88%) | `4` (16 KB RAM) | `0` | `+0.523 ns` | `105.50 MHz` | `279 mW` total (`32 mW` riêng Ascon IP) |
+| **IP Ascon 4-Mode (OOC Standalone)** | `1.792` (`17,23%`) | `807` (`3,88%`) | `0` (`0%`) | `0` (`0%`) | `+0.575 ns` | **`106.10 MHz`** | `26 mW` / `68 mW` / **`95 mW`** |
+| **Toàn SoC MicroBlaze (`64 KB` + Timer)** | `3.619` (`34,80%`) | `2.588` (`12,44%`) | `16` (`64,00%`) | `0` (`0%`) | `+0.448 ns` | **`104.69 MHz`** | `151 mW` / `69 mW` / **`220 mW`** |
 
-- **Kiểm chứng NIST KAT:** PASS **200/200** vector ở cả 4 mức (*Behavioral*, *Post-Synthesis* và *Post-Implementation*).
+**Phân bổ tài nguyên & công suất động từng khối trong SoC (`reports/soc_utilization_hier.rpt`, `reports/soc_power.rpt`):**
 
-### 3.2. So sánh hiệu năng Pure SW vs. HW/SW Co-design (Đo trực tiếp trên Vivado `xsim` bằng `AXI Timer @ 100 MHz`)
+| Khối trong SoC | LUTs | FFs | BRAM36 | Công suất động | Ghi chú |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `ascon_sp800_232_axil_0` | `1.759` (`16,91%`) | `807` (`3,88%`) | `0` | **`21 mW`** | Lõi Ascon 4 mode + AXI4-Lite |
+| `microblaze_0` | `1.050` (`10,10%`) | `929` (`4,47%`) | `0` | `13 mW` | CPU 32-bit cấu hình tối giản |
+| `microblaze_0_local_memory` | `0` | `0` | `16` (`64,0%`) | `3 mW` | `64 KB` Local RAM (ILMB/DLMB) |
+| `axi_smc` | `388` (`3,73%`) | `409` (`1,97%`) | `0` | `4 mW` | AXI SmartConnect (1S × 3M) |
+| `axi_timer_0` | `196` (`1,88%`) | `172` (`0,83%`) | `0` | `2 mW` | Bộ đếm chu kỳ 32-bit @ 100 MHz |
+| `axi_uartlite_0` + `mdm_1` | `185` (`1,78%`) | `219` (`1,05%`) | `0` | `<1 mW` | UART console + JTAG Debug |
+| `clk_wiz_0` (MMCM) | `0` | `0` | `0` | `106 mW` | Sinh xung 100 MHz ổn định |
+
+- **Kiểm chứng NIST KAT & Methodology:** PASS **200/200** vector ở cả 4 mức (*Behavioral*, *Post-Synthesis*, *Post-Implementation Functional* & *Timing SDF*); toàn SoC đạt **`0 Critical Warnings`**, sử dụng **`4 / 106` chân I/O (`3,77%`)**, nhiệt độ mối nối **`26,1°C`**.
+
+### 3.2. So sánh hiệu năng & năng lượng Pure SW vs. HW/SW Co-design (Đo trực tiếp trên Vivado `xsim` bằng `AXI Timer @ 100 MHz`)
 
 | Chế độ | Kích thước | SW Cycles | HW/SW Cycles | Lõi RTL Cycles | SW (CpB) | HW/SW (CpB) | SW (Mbps) | HW/SW (Mbps) | Speedup (`SW/HWSW`) | Kiểm tra |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -142,6 +154,10 @@ flowchart LR
 | **CXOF128** | `16 B` | `77.452` | `5.462` | `140` | `4840.75` | `341.37` | `0.16` | `2.34` | **`14.18×`** | `OK` |
 | **CXOF128** | `64 B` | `122.955` | `9.615` | `224` | `1921.17` | `150.23` | `0.41` | `5.32` | **`12.78×`** | `OK` |
 | **CXOF128** | `256 B` | `304.972` | `26.222` | `560` | `1191.29` | `102.42` | `0.67` | `7.81` | **`11.63×`** | `OK` |
+
+- **Tăng tốc thực tế (`HW/SW` qua `AXI4-Lite`):** Nhóm **Hash256 / XOF128 / CXOF128** đạt **`11,51× – 14,63×`** (lên tới `8,36 Mbps`), nhóm **AEAD128** đạt **`2,36× – 4,01×`** (lên tới `4,57 Mbps`).
+- **Tiềm năng lõi RTL & nút thắt giao tiếp:** Lõi RTL thuần nhanh hơn Pure SW **`408× – 545×`** ở gói `256 B`; phần lớn độ trễ HW/SW nằm ở khâu CPU polling thanh ghi `AXI4-Lite` từng từ 32-bit.
+- **Hiệu quả năng lượng trên `xc7a15tcpg236-1` (`Energy/Byte`):** Thêm IP Ascon chỉ tăng `+21 mW` (`199 mW → 220 mW`, `+10,6%`), nhưng thời gian thực thi giảm mạnh giúp năng lượng tiêu thụ trên mỗi byte giảm **`3,63×`** ở `AEAD128-Enc (16 B)` (`3.795 → 1.046 nJ/B`) và giảm **`10,4×`** ở `Hash256 (256 B)` (`2.191 → 210 nJ/B`).
 
 ---
 
