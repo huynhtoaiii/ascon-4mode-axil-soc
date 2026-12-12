@@ -161,7 +161,7 @@ flowchart LR
 
 ---
 
-## 4. Hướng dẫn Clone & Chạy lại trên máy khác (Yêu cầu: Vivado 2025.1+)
+## 4. Hướng dẫn Setup và Chạy
 > ```powershell
 > $VIVADO = "C:\Xilinx\Vivado\2025.1"   # Thay bằng thư mục cài Vivado trên máy bạn
 > $env:PATH = "$VIVADO\bin;$VIVADO\..\gnu\microblaze\nt\bin;" + $env:PATH
