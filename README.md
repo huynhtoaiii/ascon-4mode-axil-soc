@@ -180,3 +180,17 @@ vivado -mode batch -source scripts/package_ascon_axil.tcl
      sw/mb_baremetal/crt0.S sw/mb_baremetal/libc_min.c sw/main_benchmark_sim.c `
      -lgcc -o sw/ascon_bench.elf
    ```
+
+---
+
+## 5. Tài liệu tham khảo (References)
+
+1. **NIST SP 800-232** — *Ascon-Based Lightweight Cryptography Standards for Constrained Devices: Authenticated Encryption, Hash, and Extendable Output Functions*, National Institute of Standards and Technology (NIST): https://csrc.nist.gov/pubs/sp/800/232/final
+2. **Ascon Official Website & Specification (IAIK, TU Graz)** — C. Dobraunig, M. Eichlseder, F. Mendel, M. Schläffer: https://ascon.iaik.tugraz.at/
+3. **Ascon Hardware RTL Base (`rprimas/ascon-verilog`)** — R. Primas, *Hardware Implementations of Ascon*: https://github.com/rprimas/ascon-verilog *(lõi RTL cơ sở được port sang Vivado 2025.1, hiệu chỉnh reset đồng bộ / `xsim`, bọc cầu nối AXI4-Lite 32-bit và tích hợp vào SoC MicroBlaze Artix-7 trong dự án này)*.
+4. **AMD / Xilinx Documentation:**
+   - *UG984* — MicroBlaze Processor Reference Guide
+   - *PG079* — AXI Timer v2.0 LogiCORE IP Product Guide
+   - *PG142* — AXI UART Lite v2.0 LogiCORE IP Product Guide
+   - *UG949* — UltraFast Design Methodology Guide for FPGAs and SoCs
+
