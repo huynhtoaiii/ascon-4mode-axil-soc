@@ -133,7 +133,7 @@ flowchart LR
 | `axi_uartlite_0` + `mdm_1` | `185` (`1,78%`) | `219` (`1,05%`) | `0` | `<1 mW` | UART console + JTAG Debug |
 | `clk_wiz_0` (MMCM) | `0` | `0` | `0` | `106 mW` | Sinh xung 100 MHz ổn định |
 
-- **Kiểm chứng NIST KAT & Methodology:** PASS **200/200** vector ở cả 4 mức (*Behavioral*, *Post-Synthesis*, *Post-Implementation Functional* & *Timing SDF*); toàn SoC đạt **`0 Critical Warnings`**, sử dụng **`4 / 106` chân I/O (`3,77%`)**, nhiệt độ mối nối **`26,1°C`**.
+- **Kiểm chứng NIST KAT & Methodology:** PASS **200/200** vector (*Behavioral*, *Post-Synthesis*, *Post-Implementation*).
 
 ### 3.2. So sánh hiệu năng & năng lượng Pure SW vs. HW/SW Co-design (Đo trực tiếp trên Vivado `xsim` bằng `AXI Timer @ 100 MHz`)
 
