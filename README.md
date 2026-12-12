@@ -74,6 +74,11 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 
 ## 3. Hướng dẫn Clone & Chạy lại trên máy khác (Yêu cầu: Vivado 2025.1+)
 
+> **Lưu ý trên Windows PowerShell:** Nếu chưa thêm Vivado vào biến môi trường `PATH`, chạy trước 1 dòng sau (đổi đường dẫn theo máy bạn):
+> ```powershell
+> $env:PATH = "D:\ProgramFiles\Vivado\2025.1.1\Vivado\bin;D:\ProgramFiles\Vivado\2025.1.1\gnu\microblaze\nt\bin;" + $env:PATH
+> ```
+
 ### Luồng 1: Chạy kiểm chứng RTL `200/200` NIST KAT (~10 giây)
 ```bash
 xvlog -sv rtl/ascon_pkg.sv rtl/register.sv rtl/asconp.sv rtl/ascon_core.sv rtl/ascon_axil_core.sv
@@ -97,7 +102,7 @@ vivado -mode batch -source scripts/package_ascon_axil.tcl
 2. Mở `build_soc/Ascon_SoC.xpr` bằng **Vivado** → bấm **`Run Simulation → Run Behavioral Simulation`** → gõ **`run all`** trong **Tcl Console** để thu lại đầy đủ bảng 15/15 phép đo.
 3. *(Tùy chọn)* Nếu muốn sửa code C trong `sw/main_benchmark_sim.c` và biên dịch lại `sw/ascon_bench.elf` bằng `mb-gcc` đi kèm Vivado:
    ```powershell
-   mb-gcc -mlittle-endian -mcpu=v11.0 -mxl-soft-mul -mxl-soft-div -O2 -nostdlib -ffreestanding `
+   mb-gcc -mlittle-endian "-mcpu=v11.0" -mxl-soft-mul -mxl-soft-div -O2 -nostdlib -ffreestanding `
      -Isw/mb_baremetal -Isw -T sw/mb_baremetal/lscript.ld `
      sw/mb_baremetal/crt0.S sw/mb_baremetal/libc_min.c sw/main_benchmark_sim.c `
      -lgcc -o sw/ascon_bench.elf
