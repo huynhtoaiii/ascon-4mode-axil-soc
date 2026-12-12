@@ -149,7 +149,8 @@ flowchart LR
 
 > **Lưu ý trên Windows PowerShell:** Nếu chưa thêm Vivado vào biến môi trường `PATH`, chạy trước 1 dòng sau (đổi đường dẫn theo máy bạn):
 > ```powershell
-> $env:PATH = "D:\ProgramFiles\Vivado\2025.1.1\Vivado\bin;D:\ProgramFiles\Vivado\2025.1.1\gnu\microblaze\nt\bin;" + $env:PATH
+> $VIVADO = "C:\Xilinx\Vivado\2025.1"   # Thay bằng thư mục cài Vivado trên máy bạn
+> $env:PATH = "$VIVADO\bin;$VIVADO\..\gnu\microblaze\nt\bin;" + $env:PATH
 > ```
 
 ### Luồng 1: Chạy kiểm chứng RTL `200/200` NIST KAT (~10 giây)
