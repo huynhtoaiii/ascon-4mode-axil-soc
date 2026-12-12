@@ -16,7 +16,7 @@ Bộ tăng tốc phần cứng **Ascon chuẩn NIST SP 800-232** hỗ trợ 4 ch
 
 ---
 
-## 2. Kiến trúc & Cấu hình SoC (`soc_ascon.bd`)
+## 2. Xây dựng SoC & Cấu hình địa chỉ (`soc_ascon.bd`)
 
 ```mermaid
 flowchart LR
@@ -28,22 +28,20 @@ flowchart LR
     SMC <-->|"M02"| TMR["AXI Timer @ 0x41C0_0000"]
 ```
 
-### Bản đồ địa chỉ (`Address Editor`)
+- **Các khối chính (4 chân I/O: `clk_100MHz`, `reset_rtl_0`, `uart_rx`, `uart_tx`):**
+  - `clk_wiz_0` + `rst_clk_wiz_0_100M`: cấp xung nhịp `100 MHz` (`10 ns/chu kỳ`) và reset mức thấp.
+  - `microblaze_0` + `Local BRAM (64 KB)`: CPU 32-bit Little-Endian cấu hình tối giản (không Cache, không Barrel Shifter / HW Mul / Div).
+  - `axi_smc`: kết nối CPU tới 3 ngoại vi AXI4-Lite (`Ascon IP`, `UARTLite`, `AXI Timer`).
+- **Bản đồ địa chỉ (`Address Editor`):**
 
-| Khối | Bus | Base Address | Range | Chức năng |
-| :--- | :---: | :---: | :---: | :--- |
-| `dlmb` / `ilmb_bram_if_cntlr` | `LMB` | `0x0000_0000` | `64K` (`0x0000_FFFF`) | RAM lệnh & dữ liệu MicroBlaze |
-| `ascon_sp800_232_axil_0` | `M00_AXI` | `0x0001_0000` | `4K` (`0x0001_0FFF`) | IP tăng tốc Ascon 4 chế độ |
-| `axi_uartlite_0` | `M01_AXI` | `0x4060_0000` | `64K` (`0x4060_FFFF`) | UART TX/RX (console) |
-| `axi_timer_0` | `M02_AXI` | `0x41C0_0000` | `64K` (`0x41C0_FFFF`) | Bộ đếm chu kỳ 32-bit (`100 MHz`) |
+| Khối | Base Address | Range | Vai trò |
+| :--- | :---: | :---: | :--- |
+| **Local BRAM** (`DLMB` / `ILMB`) | `0x0000_0000` | `64K` (`0x0000_FFFF`) | RAM lệnh & dữ liệu (vừa khít dưới IP Ascon) |
+| **IP Ascon 4-Mode** | `0x0001_0000` | `4K` (`0x0001_0FFF`) | 11 thanh ghi (`0x00–0x28`), `VERSION = 0xA5C00232` |
+| **AXI Uartlite** | `0x4060_0000` | `64K` (`0x4060_FFFF`) | In kết quả qua UART (`TX_FIFO` tại `+0x04`) |
+| **AXI Timer** | `0x41C0_0000` | `64K` (`0x41C0_FFFF`) | Bộ đếm 32-bit đo chu kỳ thật (`TCR0` tại `+0x08`) |
 
-### Cấu hình chính
-- **`microblaze_0`:** Little-Endian, `Local Memory = 64 KB`, cấu hình tối giản (không Cache, không Barrel Shifter / HW Mul / Div).
-- **`clk_wiz_0` & `axi_timer_0`:** Xung nhịp đồng bộ `100 MHz` (`10 ns/chu kỳ`), reset tích cực mức thấp; `axi_timer_0` chỉ bật Timer 0 đếm lên 32-bit.
-- **Thanh ghi IP Ascon (`0x0001_0000 + offset`):**
-  - `0x00 CTRL` (`mode[3:0]`: `1`=AEAD-Enc, `2`=AEAD-Dec, `3`=Hash256, `4`=XOF128, `5`=CXOF128; `start[4]`; `new_key[7]`)
-  - `0x04 STATUS` (`idle[0]`, `bdi_ready[2]`, `bdo_valid[3]`, `auth[4]`, `auth_valid[5]`)
-  - `0x08–0x14 KEY0..3` | `0x18 BDI_CTRL` | `0x1C BDI_DATA` | `0x20 BDO_DATA` | `0x24 XOF_OUT_WORDS` | `0x28 VERSION` (`0xA5C00232`)
+- **Điều khiển IP Ascon:** Ghi `CTRL` (`0x00`) để chọn mode lúc chạy (`1`: AEAD-Enc, `2`: AEAD-Dec, `3`: Hash256, `4`: XOF128, `5`: CXOF128), nạp khóa vào `KEY0..3` (`0x08–0x14`), gửi dữ liệu qua `BDI_CTRL/DATA` (`0x18/0x1C`) và đọc kết quả ở `BDO_DATA` (`0x20`).
 
 ---
 
@@ -51,7 +49,7 @@ flowchart LR
 
 ### Tài nguyên, Định thời & Điện năng (Post-Route)
 
-| Cấu hình | LUT | FF | BRAM | DSP | $F_{\max}$ | Công suất |
+| Cấu hình | LUT | FF | BRAM | DSP | Fmax | Công suất |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **IP Ascon 4-Mode (OOC)** | `1.758` (1,31%) | `807` (0,30%) | `0` | `0` | `101.85 MHz` | `39 mW` dynamic |
 | **Toàn SoC MicroBlaze** | `3.315` (2,48%) | `2.360` (0,88%) | `4` (16 KB) | `0` | `105.50 MHz` | `279 mW` total (`32 mW` Ascon) |
