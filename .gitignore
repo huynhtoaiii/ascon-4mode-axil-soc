@@ -1,0 +1,31 @@
+# Vivado temporary & generated files
+.Xil/
+xsim.dir/
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+*.dcp
+*.bit
+*.ltx
+*.xsa
+clockInfo.txt
+dfx_runtime.txt
+
+# Generated Vivado build & project directories
+build_ooc_*/
+build_soc/
+*.runs/
+*.cache/
+*.gen/
+*.sim/
+*.hw/
+*.ip_user_files/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Large media files (upload separately to GitHub Releases if desired)
+*.mp4
