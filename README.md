@@ -1,4 +1,4 @@
-# Unified 4-Mode Ascon (NIST SP 800-232) Hardware Accelerator & Artix-7 MicroBlaze SoC
+# 4-Mode Ascon (NIST SP 800-232) Hardware Accelerator & Artix-7 MicroBlaze SoC
 
 Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc phần cứng mật mã nhẹ **Ascon theo chuẩn NIST SP 800-232** hỗ trợ đầy đủ **4 chế độ** (**Ascon-AEAD128**, **Ascon-Hash256**, **Ascon-XOF128**, **Ascon-CXOF128**) qua giao tiếp **AXI4-Lite 32-bit**, tích hợp vào hệ thống **SoC MicroBlaze** trên FPGA **Xilinx Artix-7 (`xc7a200tfbv676-1`)** và so sánh hiệu năng **Pure Software vs. HW/SW Co-design**.
 
@@ -8,23 +8,23 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 
 ```text
 .
-├── rtl/                        # Mã nguồn RTL (SystemVerilog + Verilog-2001 AXI4-Lite top)
-│   ├── ascon_axil_wrapper.v    # Lớp vỏ Verilog-2001 Top cho Vivado Block Design
-│   ├── ascon_axil_core.sv      # Cầu nối AXI4-Lite (11 thanh ghi, Key Auto-Loader, BDI/BDO)
-│   ├── ascon_core.sv           # Lõi mật mã hợp nhất 4 chế độ (FSM 19 trạng thái)
-│   ├── asconp.sv               # Hoán vị Ascon-p 320-bit (UROL=1 vòng/chu kỳ)
+├── rtl/                        # Mã nguồn RTL 
+│   ├── ascon_axil_wrapper.v    # Wrapper Verilog-2001 Top cho Vivado Block Design
+│   ├── ascon_axil_core.sv      # Wrapper AXI4-Lite 
+│   ├── ascon_core.sv           # Lõi mật mã 4 chế độ 
+│   ├── asconp.sv               # Hoán vị Ascon-p 320-bit 
 │   └── ascon_pkg.sv            # Định nghĩa hằng số IV, mode, padding/mask
 ├── sim/                        # Testbench kiểm chứng RTL & đồng mô phỏng toàn SoC
-│   ├── tb_ascon_axil_kat.sv    # Testbench tự động 200 vector NIST KAT (Behavioral & SDF)
-│   └── tb_soc_benchmark.sv     # Testbench toàn SoC MicroBlaze (bắt AXI TX_FIFO in tức thì)
+│   ├── tb_ascon_axil_kat.sv    # Testbench tự động 200 vector NIST KAT 
+│   └── tb_soc_benchmark.sv     # Testbench toàn SoC MicroBlaze 
 ├── sw/                         # Driver C, thư viện Pure SW & ứng dụng đo benchmark
 │   ├── ascon_axil_driver.h     # Driver HW/SW Co-design qua thanh ghi AXI4-Lite
-│   ├── ascon_sw_ref.h          # Thư viện Pure SW C99 đủ 4 mode (PASS 4.228/4.228 NIST KAT)
+│   ├── ascon_sw_ref.h          # Thư viện Pure SW C99 cho 4 mode 
 │   ├── main_benchmark_sim.c    # Benchmark Pure SW vs. HW/SW cho Vivado xsim (16 B .. 256 B)
 │   ├── ascon_bench.elf         # File ELF biên dịch sẵn bằng mb-gcc -O2 (22 KB / 64 KB BRAM)
 │   └── mb_baremetal/           # Startup (crt0.S), Linker Script (lscript.ld), libc_min.c, xparameters.h
 ├── kat/                        # 4 bộ vector kiểm chứng chính thức NIST SP 800-232
-├── ip_repo/                    # IP đóng gói sẵn chuẩn Vivado (user.org:crypto:ascon_sp800_232_axil:1.0)
+├── ip_repo/                    # IP đóng gói sẵn chuẩn Vivado
 ├── scripts/                    # Script tự động hóa (tổng hợp OOC, đóng gói IP, dựng SoC)
 │   ├── synth_ooc_artix7.tcl    # Tổng hợp & đi dây OOC trên xc7a200tfbv676-1 @ 100 MHz
 │   ├── package_ascon_axil.tcl  # Đóng gói IP sạch cho Vivado Block Design
