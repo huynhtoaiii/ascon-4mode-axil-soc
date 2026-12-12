@@ -39,9 +39,87 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 
 ---
 
-## 2. Kết quả thực nghiệm trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
+## 2. Kiến trúc & Cấu hình Hệ thống SoC MicroBlaze (`soc_ascon.bd`)
 
-### 2.1. Tài nguyên, Tần số & Điện năng (Post-Implementation)
+### 2.1. Sơ đồ khối tổng thể SoC trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
+
+```mermaid
+flowchart LR
+    subgraph PINS["4 Chân I/O vật lý"]
+        CLK["clk_100MHz"]
+        RST["reset_rtl_0 (Active-Low)"]
+        UARTP["uart_rtl_0 (RX/TX)"]
+    end
+
+    subgraph SOC["soc_ascon.bd (Artix-7 xc7a200tfbv676-1)"]
+        CW["clk_wiz_0 (MMCM 100 MHz)"]
+        PSR["rst_clk_wiz_0_100M"]
+        MB["microblaze_0 (32-bit Little-Endian)"]
+        LMB["Local Memory BRAM (64 KB)"]
+        MDM["mdm_1 (Debug)"]
+        SMC["axi_smc (1S x 3M AXI4-Lite)"]
+        ASC["ascon_sp800_232_axil_0\n@ 0x0001_0000 (4K)"]
+        UART["axi_uartlite_0\n@ 0x4060_0000 (64K)"]
+        TMR["axi_timer_0 (32-bit)\n@ 0x41C0_0000 (64K)"]
+    end
+
+    CLK --> CW
+    RST --> CW
+    RST --> PSR
+    CW -->|"clk_out1 (100 MHz)"| PSR
+    CW -->|"100 MHz"| MB
+    PSR -->|"mb_reset / aresetn"| MB
+    MB <-->|"ILMB / DLMB"| LMB
+    MDM <-->|"DEBUG"| MB
+    MB <-->|"M_AXI_DP"| SMC
+    SMC <-->|"M00_AXI"| ASC
+    SMC <-->|"M01_AXI"| UART
+    SMC <-->|"M02_AXI"| TMR
+    UART <--> UARTP
+```
+
+### 2.2. Bản đồ địa chỉ hệ thống (`Address Editor`)
+
+| Không gian địa chỉ (Master) | Khối / Slave Segment | Base Address | High Address | Range | Vai trò |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `/microblaze_0/Data` | `dlmb_bram_if_cntlr/SLMB/Mem` | `0x0000_0000` | `0x0000_FFFF` | `64K` | RAM dữ liệu (`.data`, `.bss`, stack) của MicroBlaze |
+| `/microblaze_0/Instruction` | `ilmb_bram_if_cntlr/SLMB/Mem` | `0x0000_0000` | `0x0000_FFFF` | `64K` | Bộ nhớ lệnh (`.vectors`, `.text`) của MicroBlaze |
+| `/microblaze_0/Data` | `ascon_sp800_232_axil_0/S_AXI/reg0` | `0x0001_0000` | `0x0001_0FFF` | `4K` | Bộ tăng tốc phần cứng Ascon 4 chế độ (AXI4-Lite) |
+| `/microblaze_0/Data` | `axi_uartlite_0/S_AXI/Reg` | `0x4060_0000` | `0x4060_FFFF` | `64K` | Giao tiếp nối tiếp UART (`TX_FIFO` tại `0x4060_0004`) |
+| `/microblaze_0/Data` | `axi_timer_0/S_AXI/Reg` | `0x41C0_0000` | `0x41C0_FFFF` | `64K` | Bộ đếm chu kỳ phần cứng 32-bit (`TCR0` tại `0x41C0_0008`) |
+
+> **Thiết kế phân vùng địa chỉ:** `Local Memory` được cấu hình đúng **`64K` (`0x0000_0000 – 0x0000_FFFF`)** để vừa chứa dư dả chương trình benchmark (`~22 KB` cho bản `xsim`, `~42 KB` cho bản kit `4096 B`) vừa nằm sát dưới `ascon_sp800_232_axil_0` (`0x0001_0000`) mà không chồng lấn địa chỉ.
+
+### 2.3. Cấu hình chi tiết các khối IP trong SoC
+
+- **`microblaze_0` (`xilinx.com:ip:microblaze:11.0`):**
+  - Kiến trúc tối giản (Minimal Area): `C_ENDIANNESS = 1` (Little-Endian), `C_BASE_VECTORS = 0x00000000`, `C_USE_BARREL = 0`, `C_USE_HW_MUL = 0`, `C_USE_DIV = 0`, `C_USE_FPU = 0`, `Cache = None`, `Debug Only` (`mdm_1`).
+  - Các cờ biên dịch `mb-gcc` tương ứng: `-mlittle-endian -mcpu=v11.0 -mxl-soft-mul -mxl-soft-div -O2`.
+- **`clk_wiz_0` (`6.0`) & `rst_clk_wiz_0_100M`:**
+  - Xung nhịp đầu vào & đầu ra đồng bộ **`100 MHz`** (`1 cycle = 10 ns`), reset tích cực mức thấp (`ACTIVE_LOW`).
+- **`axi_smc` (`AXI SmartConnect 1.0`):**
+  - Cấu hình `NUM_SI = 1`, `NUM_MI = 3` (Low-Area Mode), kết nối `microblaze_0/M_AXI_DP` tới 3 ngoại vi AXI4-Lite (`M00`: Ascon, `M01`: Uartlite, `M02`: Timer).
+- **`axi_timer_0` (`AXI Timer 2.0`):**
+  - Tắt Timer 2 (`CONFIG.enable_timer2 = 0`) để tiết kiệm tài nguyên; Timer 0 chạy chế độ **Up-Counter 32-bit tự do ở `100 MHz`** (đo tối đa `42,95 giây` trước khi tràn) dùng để bấm giờ chính xác từng chu kỳ cho cả Pure SW và HW/SW Co-design.
+
+### 2.4. Bản đồ thanh ghi nội bộ của IP Ascon (`Base = 0x0001_0000`)
+
+| Offset | Tên thanh ghi | R/W | Mô tả trường bit |
+| :---: | :--- | :---: | :--- |
+| `0x00` | `CTRL` | R/W | `[3:0]` `mode` (`1`: AEAD-Enc, `2`: AEAD-Dec, `3`: Hash256, `4`: XOF128, `5`: CXOF128); `[4]` `start`; `[5]` `soft_rst`; `[6]` `empty_eoi`; `[7]` `use_new_key` |
+| `0x04` | `STATUS` | R | `[0]` `idle`; `[1]` `busy`; `[2]` `bdi_ready`; `[3]` `bdo_valid`; `[4]` `auth`; `[5]` `auth_valid` |
+| `0x08–0x14` | `KEY0..KEY3` | W | Khóa bí mật 128-bit (4 từ 32-bit little-endian, tự động nạp vào lõi bởi Key Auto-Loader) |
+| `0x18` | `BDI_CTRL` | R/W | `[3:0]` `bdi_be` (mặt nạ byte hợp lệ); `[7:4]` `type` (`1`: Nonce, `2`: AD/Z, `3`: Msg, `4`: Tag); `[8]` `eot`; `[9]` `eoi` |
+| `0x1C` | `BDI_DATA` | W | Ghi 1 từ dữ liệu đầu vào 32-bit vào BDI Holding Buffer |
+| `0x20` | `BDO_DATA` | R | Đọc 1 từ dữ liệu đầu ra 32-bit (Ciphertext / Tag / Hash / XOF) |
+| `0x24` | `XOF_OUT_WORDS` | R/W | Số lượng từ 32-bit cần xuất cho `XOF128` / `CXOF128` (tự bật `bdo_eoo` ở từ cuối) |
+| `0x28` | `VERSION` | R | Mã định danh phần cứng cố định: **`0xA5C00232`** |
+
+---
+
+## 3. Kết quả thực nghiệm trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
+
+### 3.1. Tài nguyên, Tần số & Điện năng (Post-Implementation)
 
 | Cấu hình | Slice LUTs | Slice FFs | BRAM36 | DSP | WNS (@ 100 MHz) | $F_{\max}$ | Công suất |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -50,7 +128,7 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 
 - **Kiểm chứng NIST KAT:** PASS **200/200** vector ở cả 4 mức (*Behavioral*, *Post-Synthesis*, *Post-Implementation Functional*, và *Post-Implementation Timing SDF*).
 
-### 2.2. So sánh hiệu năng Pure SW vs. HW/SW Co-design (Đo trực tiếp trên Vivado `xsim` bằng `AXI Timer @ 100 MHz`)
+### 3.2. So sánh hiệu năng Pure SW vs. HW/SW Co-design (Đo trực tiếp trên Vivado `xsim` bằng `AXI Timer @ 100 MHz`)
 
 | Chế độ | Kích thước | SW Cycles | HW/SW Cycles | Lõi RTL Cycles | SW (CpB) | HW/SW (CpB) | SW (Mbps) | HW/SW (Mbps) | Speedup (`SW/HWSW`) | Kiểm tra |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -72,7 +150,7 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 
 ---
 
-## 3. Hướng dẫn Clone & Chạy lại trên máy khác (Yêu cầu: Vivado 2025.1+)
+## 4. Hướng dẫn Clone & Chạy lại trên máy khác (Yêu cầu: Vivado 2025.1+)
 
 > **Lưu ý trên Windows PowerShell:** Nếu chưa thêm Vivado vào biến môi trường `PATH`, chạy trước 1 dòng sau (đổi đường dẫn theo máy bạn):
 > ```powershell
