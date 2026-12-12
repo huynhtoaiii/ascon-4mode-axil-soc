@@ -156,8 +156,8 @@ flowchart LR
 | **CXOF128** | `256 B` | `304.972` | `26.222` | `560` | `1191.29` | `102.42` | `0.67` | `7.81` | **`11.63×`** | `OK` |
 
 - **Tăng tốc thực tế (`HW/SW` qua `AXI4-Lite`):** Nhóm **Hash256 / XOF128 / CXOF128** đạt **`11,51× – 14,63×`** (lên tới `8,36 Mbps`), nhóm **AEAD128** đạt **`2,36× – 4,01×`** (lên tới `4,57 Mbps`).
-- **Tiềm năng lõi RTL & nút thắt giao tiếp:** Lõi RTL thuần nhanh hơn Pure SW **`408× – 545×`** ở gói `256 B`; phần lớn độ trễ HW/SW nằm ở khâu CPU polling thanh ghi `AXI4-Lite` từng từ 32-bit.
-- **Hiệu quả năng lượng trên `xc7a15tcpg236-1` (`Energy/Byte`):** Thêm IP Ascon chỉ tăng `+21 mW` (`199 mW → 220 mW`, `+10,6%`), nhưng thời gian thực thi giảm mạnh giúp năng lượng tiêu thụ trên mỗi byte giảm **`3,63×`** ở `AEAD128-Enc (16 B)` (`3.795 → 1.046 nJ/B`) và giảm **`10,4×`** ở `Hash256 (256 B)` (`2.191 → 210 nJ/B`).
+- **Tiềm năng lõi RTL & nút thắt giao tiếp:** Lõi RTL thuần nhanh hơn Pure SW **`408× – 545×`** ở gói `256 B`; phần lớn độ trễ HW/SW nằm ở khâu CPU polling thanh ghi `AXI4-Lite`.
+- **Hiệu quả năng lượng (`Energy/Byte`):** Thêm IP Ascon chỉ tăng `+21 mW` (`199 mW → 220 mW`, `+10,6%`), nhưng thời gian thực thi giảm mạnh giúp năng lượng tiêu thụ trên mỗi byte giảm **`3,63×`** ở `AEAD128-Enc (16 B)` (`3.795 → 1.046 nJ/B`) và giảm **`10,4×`** ở `Hash256 (256 B)` (`2.191 → 210 nJ/B`).
 
 ---
 
