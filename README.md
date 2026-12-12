@@ -13,28 +13,22 @@ Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc ph
 │   ├── ascon_axil_core.sv      # Cầu nối AXI4-Lite (11 thanh ghi, Key Auto-Loader, BDI/BDO)
 │   ├── ascon_core.sv           # Lõi mật mã hợp nhất 4 chế độ (FSM 19 trạng thái)
 │   ├── asconp.sv               # Hoán vị Ascon-p 320-bit (UROL=1 vòng/chu kỳ)
-│   ├── ascon_pkg.sv            # Định nghĩa hằng số IV, mode, padding/mask
-│   └── register.sv             # Thanh ghi đồng bộ
+│   └── ascon_pkg.sv            # Định nghĩa hằng số IV, mode, padding/mask
 ├── sim/                        # Testbench kiểm chứng RTL & đồng mô phỏng toàn SoC
-│   ├── tb_ascon_axil.sv        # Testbench kiểm tra nhanh 4 chế độ
 │   ├── tb_ascon_axil_kat.sv    # Testbench tự động 200 vector NIST KAT (Behavioral & SDF)
 │   └── tb_soc_benchmark.sv     # Testbench toàn SoC MicroBlaze (bắt AXI TX_FIFO in tức thì)
 ├── sw/                         # Driver C, thư viện Pure SW & ứng dụng đo benchmark
 │   ├── ascon_axil_driver.h     # Driver HW/SW Co-design qua thanh ghi AXI4-Lite
 │   ├── ascon_sw_ref.h          # Thư viện Pure SW C99 đủ 4 mode (PASS 4.228/4.228 NIST KAT)
-│   ├── main_demo.c             # Demo bare-metal 4 chế độ cho Vitis
-│   ├── main_benchmark.c        # Benchmark bản chạy trên kit vật lý (16 B .. 4096 B)
-│   ├── main_benchmark_sim.c    # Benchmark bản tối ưu cho Vivado xsim (16 B .. 256 B)
+│   ├── main_benchmark_sim.c    # Benchmark Pure SW vs. HW/SW cho Vivado xsim (16 B .. 256 B)
 │   ├── ascon_bench.elf         # File ELF biên dịch sẵn bằng mb-gcc -O2 (22 KB / 64 KB BRAM)
-│   └── mb_baremetal/           # Startup (crt0.S), Linker Script (lscript.ld), xparameters.h
+│   └── mb_baremetal/           # Startup (crt0.S), Linker Script (lscript.ld), libc_min.c, xparameters.h
 ├── kat/                        # 4 bộ vector kiểm chứng chính thức NIST SP 800-232
 ├── ip_repo/                    # IP đóng gói sẵn chuẩn Vivado (user.org:crypto:ascon_sp800_232_axil:1.0)
 ├── scripts/                    # Script tự động hóa (tổng hợp OOC, đóng gói IP, dựng SoC)
 │   ├── synth_ooc_artix7.tcl    # Tổng hợp & đi dây OOC trên xc7a200tfbv676-1 @ 100 MHz
 │   ├── package_ascon_axil.tcl  # Đóng gói IP sạch cho Vivado Block Design
-│   ├── create_soc_ascon.tcl    # Tái dựng toàn bộ project MicroBlaze SoC + gắn testbench/ELF
-│   ├── upgrade_soc_benchmark.tcl # Script nâng cấp SoC cũ lên 64 KB BRAM + AXI Timer
-│   └── ascon_ref.py            # Tham chiếu Python NIST SP 800-232
+│   └── create_soc_ascon.tcl    # Tái dựng toàn bộ project MicroBlaze SoC + gắn testbench/ELF
 └── reports/                    # Báo cáo Post-Route (utilization.rpt, timing_summary.rpt, power.rpt)
 ```
 
@@ -160,7 +154,7 @@ flowchart LR
 
 ### Luồng 1: Chạy kiểm chứng RTL `200/200` NIST KAT (~10 giây)
 ```bash
-xvlog -sv rtl/ascon_pkg.sv rtl/register.sv rtl/asconp.sv rtl/ascon_core.sv rtl/ascon_axil_core.sv
+xvlog -sv rtl/ascon_pkg.sv rtl/asconp.sv rtl/ascon_core.sv rtl/ascon_axil_core.sv
 xvlog rtl/ascon_axil_wrapper.v
 xvlog -sv sim/tb_ascon_axil_kat.sv
 xelab tb_ascon_axil_kat -s kat_sim

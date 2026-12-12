@@ -18,7 +18,6 @@ file mkdir $out_dir
 
 read_verilog -sv [list \
     ./rtl/ascon_pkg.sv \
-    ./rtl/register.sv \
     ./rtl/asconp.sv \
     ./rtl/ascon_core.sv \
     ./rtl/ascon_axil_core.sv \

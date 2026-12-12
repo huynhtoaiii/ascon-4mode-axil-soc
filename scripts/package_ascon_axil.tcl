@@ -12,7 +12,6 @@ create_project $ip_name $ip_dir -part $part -force
 # Add RTL files in strict compile order (package first!)
 add_files -norecurse -fileset [get_filesets sources_1] [list \
     ./rtl/ascon_pkg.sv \
-    ./rtl/register.sv \
     ./rtl/asconp.sv \
     ./rtl/ascon_core.sv \
     ./rtl/ascon_axil_core.sv \
