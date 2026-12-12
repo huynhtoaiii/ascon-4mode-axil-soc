@@ -1,81 +1,164 @@
-# Ascon 4-Mode (NIST SP 800-232) AXI4-Lite IP & Artix-7 MicroBlaze SoC
+# Unified 4-Mode Ascon (NIST SP 800-232) Hardware Accelerator & Artix-7 MicroBlaze SoC
 
-Bộ tăng tốc phần cứng **Ascon chuẩn NIST SP 800-232** hỗ trợ 4 chế độ (**AEAD128**, **Hash256**, **XOF128**, **CXOF128**) qua giao tiếp **AXI4-Lite 32-bit**, tích hợp vào **SoC MicroBlaze** trên **Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)** và so sánh **Pure SW vs. HW/SW Co-design**.
-
----
-
-## 1. Cấu trúc thư mục
-
-- `rtl/` — Mã nguồn RTL lõi Ascon 4-mode (`ascon_core.sv`, `asconp.sv`) & vỏ AXI4-Lite (`ascon_axil_core.sv`, `ascon_axil_wrapper.v`).
-- `sim/` — Testbench kiểm chứng `200` NIST KAT (`tb_ascon_axil_kat.sv`) & đồng mô phỏng SoC (`tb_soc_benchmark.sv`).
-- `sw/` — Driver HW (`ascon_axil_driver.h`), thư viện Pure SW (`ascon_sw_ref.h`), code benchmark (`main_benchmark_sim.c`) & file ELF sẵn (`ascon_bench.elf`).
-- `kat/` — 4 bộ vector chuẩn NIST SP 800-232.
-- `ip_repo/` — IP đóng gói sẵn cho Vivado (`user.org:crypto:ascon_sp800_232_axil:1.0`).
-- `scripts/` — Script Tcl tự động tổng hợp OOC (`synth_ooc_artix7.tcl`), đóng gói IP (`package_ascon_axil.tcl`), dựng toàn bộ SoC (`create_soc_ascon.tcl`).
-- `reports/` — Báo cáo Post-Route (`utilization.rpt`, `timing_summary.rpt`, `power.rpt`).
+Thiết kế, kiểm chứng và đánh giá thực nghiệm bộ tăng tốc phần cứng mật mã nhẹ **Ascon theo chuẩn NIST SP 800-232** hỗ trợ đầy đủ **4 chế độ** (**Ascon-AEAD128**, **Ascon-Hash256**, **Ascon-XOF128**, **Ascon-CXOF128**) qua giao tiếp **AXI4-Lite 32-bit**, tích hợp vào hệ thống **SoC MicroBlaze** trên FPGA **Xilinx Artix-7 (`xc7a200tfbv676-1`)** và so sánh hiệu năng **Pure Software vs. HW/SW Co-design**.
 
 ---
 
-## 2. Xây dựng SoC & Cấu hình địa chỉ (`soc_ascon.bd`)
+## 1. Cấu trúc thư mục Repository
+
+```text
+.
+├── rtl/                        # Mã nguồn RTL (SystemVerilog + Verilog-2001 AXI4-Lite top)
+│   ├── ascon_axil_wrapper.v    # Lớp vỏ Verilog-2001 Top cho Vivado Block Design
+│   ├── ascon_axil_core.sv      # Cầu nối AXI4-Lite (11 thanh ghi, Key Auto-Loader, BDI/BDO)
+│   ├── ascon_core.sv           # Lõi mật mã hợp nhất 4 chế độ (FSM 19 trạng thái)
+│   ├── asconp.sv               # Hoán vị Ascon-p 320-bit (UROL=1 vòng/chu kỳ)
+│   ├── ascon_pkg.sv            # Định nghĩa hằng số IV, mode, padding/mask
+│   └── register.sv             # Thanh ghi đồng bộ
+├── sim/                        # Testbench kiểm chứng RTL & đồng mô phỏng toàn SoC
+│   ├── tb_ascon_axil.sv        # Testbench kiểm tra nhanh 4 chế độ
+│   ├── tb_ascon_axil_kat.sv    # Testbench tự động 200 vector NIST KAT (Behavioral & SDF)
+│   └── tb_soc_benchmark.sv     # Testbench toàn SoC MicroBlaze (bắt AXI TX_FIFO in tức thì)
+├── sw/                         # Driver C, thư viện Pure SW & ứng dụng đo benchmark
+│   ├── ascon_axil_driver.h     # Driver HW/SW Co-design qua thanh ghi AXI4-Lite
+│   ├── ascon_sw_ref.h          # Thư viện Pure SW C99 đủ 4 mode (PASS 4.228/4.228 NIST KAT)
+│   ├── main_demo.c             # Demo bare-metal 4 chế độ cho Vitis
+│   ├── main_benchmark.c        # Benchmark bản chạy trên kit vật lý (16 B .. 4096 B)
+│   ├── main_benchmark_sim.c    # Benchmark bản tối ưu cho Vivado xsim (16 B .. 256 B)
+│   ├── ascon_bench.elf         # File ELF biên dịch sẵn bằng mb-gcc -O2 (22 KB / 64 KB BRAM)
+│   └── mb_baremetal/           # Startup (crt0.S), Linker Script (lscript.ld), xparameters.h
+├── kat/                        # 4 bộ vector kiểm chứng chính thức NIST SP 800-232
+├── ip_repo/                    # IP đóng gói sẵn chuẩn Vivado (user.org:crypto:ascon_sp800_232_axil:1.0)
+├── scripts/                    # Script tự động hóa (tổng hợp OOC, đóng gói IP, dựng SoC)
+│   ├── synth_ooc_artix7.tcl    # Tổng hợp & đi dây OOC trên xc7a200tfbv676-1 @ 100 MHz
+│   ├── package_ascon_axil.tcl  # Đóng gói IP sạch cho Vivado Block Design
+│   ├── create_soc_ascon.tcl    # Tái dựng toàn bộ project MicroBlaze SoC + gắn testbench/ELF
+│   ├── upgrade_soc_benchmark.tcl # Script nâng cấp SoC cũ lên 64 KB BRAM + AXI Timer
+│   └── ascon_ref.py            # Tham chiếu Python NIST SP 800-232
+└── reports/                    # Báo cáo Post-Route (utilization.rpt, timing_summary.rpt, power.rpt)
+```
+
+---
+
+## 2. Kiến trúc & Cấu hình Hệ thống SoC MicroBlaze (`soc_ascon.bd`)
+
+### 2.1. Sơ đồ khối tổng thể SoC trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
 
 ```mermaid
 flowchart LR
-    CLK["clk_100MHz / reset_rtl_0"] --> CW["clk_wiz_0 (100 MHz)"] --> MB["microblaze_0 (32-bit)"]
-    MB <-->|"ILMB / DLMB"| BRAM["Local BRAM (64 KB)"]
-    MB <-->|"M_AXI_DP"| SMC["axi_smc (1S x 3M)"]
-    SMC <-->|"M00"| ASC["Ascon IP @ 0x0001_0000"]
-    SMC <-->|"M01"| UART["UARTLite @ 0x4060_0000"]
-    SMC <-->|"M02"| TMR["AXI Timer @ 0x41C0_0000"]
+    subgraph PINS["4 Chân I/O vật lý"]
+        CLK["clk_100MHz"]
+        RST["reset_rtl_0 (Active-Low)"]
+        UARTP["uart_rtl_0 (RX/TX)"]
+    end
+
+    subgraph SOC["soc_ascon.bd (Artix-7 xc7a200tfbv676-1)"]
+        CW["clk_wiz_0 (MMCM 100 MHz)"]
+        PSR["rst_clk_wiz_0_100M"]
+        MB["microblaze_0 (32-bit Little-Endian)"]
+        LMB["Local Memory BRAM (64 KB)"]
+        MDM["mdm_1 (Debug)"]
+        SMC["axi_smc (1S x 3M AXI4-Lite)"]
+        ASC["ascon_sp800_232_axil_0\n@ 0x0001_0000 (4K)"]
+        UART["axi_uartlite_0\n@ 0x4060_0000 (64K)"]
+        TMR["axi_timer_0 (32-bit)\n@ 0x41C0_0000 (64K)"]
+    end
+
+    CLK --> CW
+    RST --> CW
+    RST --> PSR
+    CW -->|"clk_out1 (100 MHz)"| PSR
+    CW -->|"100 MHz"| MB
+    PSR -->|"mb_reset / aresetn"| MB
+    MB <-->|"ILMB / DLMB"| LMB
+    MDM <-->|"DEBUG"| MB
+    MB <-->|"M_AXI_DP"| SMC
+    SMC <-->|"M00_AXI"| ASC
+    SMC <-->|"M01_AXI"| UART
+    SMC <-->|"M02_AXI"| TMR
+    UART <--> UARTP
 ```
 
-- **Các khối chính (4 chân I/O: `clk_100MHz`, `reset_rtl_0`, `uart_rx`, `uart_tx`):**
-  - `clk_wiz_0` + `rst_clk_wiz_0_100M`: cấp xung nhịp `100 MHz` (`10 ns/chu kỳ`) và reset mức thấp.
-  - `microblaze_0` + `Local BRAM (64 KB)`: CPU 32-bit Little-Endian cấu hình tối giản (không Cache, không Barrel Shifter / HW Mul / Div).
-  - `axi_smc`: kết nối CPU tới 3 ngoại vi AXI4-Lite (`Ascon IP`, `UARTLite`, `AXI Timer`).
-- **Bản đồ địa chỉ (`Address Editor`):**
+### 2.2. Bản đồ địa chỉ hệ thống (`Address Editor`)
 
-| Khối | Base Address | Range | Vai trò |
-| :--- | :---: | :---: | :--- |
-| **Local BRAM** (`DLMB` / `ILMB`) | `0x0000_0000` | `64K` (`0x0000_FFFF`) | RAM lệnh & dữ liệu (vừa khít dưới IP Ascon) |
-| **IP Ascon 4-Mode** | `0x0001_0000` | `4K` (`0x0001_0FFF`) | 11 thanh ghi (`0x00–0x28`), `VERSION = 0xA5C00232` |
-| **AXI Uartlite** | `0x4060_0000` | `64K` (`0x4060_FFFF`) | In kết quả qua UART (`TX_FIFO` tại `+0x04`) |
-| **AXI Timer** | `0x41C0_0000` | `64K` (`0x41C0_FFFF`) | Bộ đếm 32-bit đo chu kỳ thật (`TCR0` tại `+0x08`) |
+| Không gian địa chỉ (Master) | Khối / Slave Segment | Base Address | High Address | Range | Vai trò |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `/microblaze_0/Data` | `dlmb_bram_if_cntlr/SLMB/Mem` | `0x0000_0000` | `0x0000_FFFF` | `64K` | RAM dữ liệu (`.data`, `.bss`, stack) của MicroBlaze |
+| `/microblaze_0/Instruction` | `ilmb_bram_if_cntlr/SLMB/Mem` | `0x0000_0000` | `0x0000_FFFF` | `64K` | Bộ nhớ lệnh (`.vectors`, `.text`) của MicroBlaze |
+| `/microblaze_0/Data` | `ascon_sp800_232_axil_0/S_AXI/reg0` | `0x0001_0000` | `0x0001_0FFF` | `4K` | Bộ tăng tốc phần cứng Ascon 4 chế độ (AXI4-Lite) |
+| `/microblaze_0/Data` | `axi_uartlite_0/S_AXI/Reg` | `0x4060_0000` | `0x4060_FFFF` | `64K` | Giao tiếp nối tiếp UART (`TX_FIFO` tại `0x4060_0004`) |
+| `/microblaze_0/Data` | `axi_timer_0/S_AXI/Reg` | `0x41C0_0000` | `0x41C0_FFFF` | `64K` | Bộ đếm chu kỳ phần cứng 32-bit (`TCR0` tại `0x41C0_0008`) |
 
-- **Điều khiển IP Ascon:** Ghi `CTRL` (`0x00`) để chọn mode lúc chạy (`1`: AEAD-Enc, `2`: AEAD-Dec, `3`: Hash256, `4`: XOF128, `5`: CXOF128), nạp khóa vào `KEY0..3` (`0x08–0x14`), gửi dữ liệu qua `BDI_CTRL/DATA` (`0x18/0x1C`) và đọc kết quả ở `BDO_DATA` (`0x20`).
+> **Thiết kế phân vùng địa chỉ:** `Local Memory` được cấu hình đúng **`64K` (`0x0000_0000 – 0x0000_FFFF`)** để vừa chứa dư dả chương trình benchmark (`~22 KB` cho bản `xsim`, `~42 KB` cho bản kit `4096 B`) vừa nằm sát dưới `ascon_sp800_232_axil_0` (`0x0001_0000`) mà không chồng lấn địa chỉ.
+
+### 2.3. Cấu hình chi tiết các khối IP trong SoC
+
+- **`microblaze_0` (`xilinx.com:ip:microblaze:11.0`):**
+  - Kiến trúc tối giản (*Minimal Area*): `C_ENDIANNESS = 1` (Little-Endian), `C_BASE_VECTORS = 0x00000000`, `C_USE_BARREL = 0`, `C_USE_HW_MUL = 0`, `C_USE_DIV = 0`, `C_USE_FPU = 0`, `Cache = None`, `Debug Only` (`mdm_1`).
+  - Các cờ biên dịch `mb-gcc` tương ứng: `-mlittle-endian "-mcpu=v11.0" -mxl-soft-mul -mxl-soft-div -O2`.
+- **`clk_wiz_0` (`6.0`) & `rst_clk_wiz_0_100M`:**
+  - Xung nhịp đầu vào & đầu ra đồng bộ **`100 MHz`** (`1 cycle = 10 ns`), reset tích cực mức thấp (`ACTIVE_LOW`).
+- **`axi_smc` (`AXI SmartConnect 1.0`):**
+  - Cấu hình `NUM_SI = 1`, `NUM_MI = 3` (Low-Area Mode), kết nối `microblaze_0/M_AXI_DP` tới 3 ngoại vi AXI4-Lite (`M00`: Ascon, `M01`: Uartlite, `M02`: Timer).
+- **`axi_timer_0` (`AXI Timer 2.0`):**
+  - Tắt Timer 2 (`CONFIG.enable_timer2 = 0`) để tiết kiệm tài nguyên; Timer 0 chạy chế độ **Up-Counter 32-bit tự do ở `100 MHz`** (đo tối đa `42,95 giây` trước khi tràn) dùng để bấm giờ chính xác từng chu kỳ cho cả Pure SW và HW/SW Co-design.
+
+### 2.4. Bản đồ thanh ghi nội bộ của IP Ascon (`Base = 0x0001_0000`)
+
+| Offset | Tên thanh ghi | R/W | Mô tả trường bit |
+| :---: | :--- | :---: | :--- |
+| `0x00` | `CTRL` | R/W | `[3:0]` `mode` (`1`: AEAD-Enc, `2`: AEAD-Dec, `3`: Hash256, `4`: XOF128, `5`: CXOF128); `[4]` `start`; `[5]` `soft_rst`; `[6]` `empty_eoi`; `[7]` `use_new_key` |
+| `0x04` | `STATUS` | R | `[0]` `idle`; `[1]` `busy`; `[2]` `bdi_ready`; `[3]` `bdo_valid`; `[4]` `auth`; `[5]` `auth_valid` |
+| `0x08–0x14` | `KEY0..KEY3` | W | Khóa bí mật 128-bit (4 từ 32-bit little-endian, tự động nạp vào lõi bởi Key Auto-Loader) |
+| `0x18` | `BDI_CTRL` | R/W | `[3:0]` `bdi_be` (mặt nạ byte hợp lệ); `[7:4]` `type` (`1`: Nonce, `2`: AD/Z, `3`: Msg, `4`: Tag); `[8]` `eot`; `[9]` `eoi` |
+| `0x1C` | `BDI_DATA` | W | Ghi 1 từ dữ liệu đầu vào 32-bit vào BDI Holding Buffer |
+| `0x20` | `BDO_DATA` | R | Đọc 1 từ dữ liệu đầu ra 32-bit (Ciphertext / Tag / Hash / XOF) |
+| `0x24` | `XOF_OUT_WORDS` | R/W | Số lượng từ 32-bit cần xuất cho `XOF128` / `CXOF128` (tự bật `bdo_eoo` ở từ cuối) |
+| `0x28` | `VERSION` | R | Mã định danh phần cứng cố định: **`0xA5C00232`** |
 
 ---
 
-## 3. Kết quả thực nghiệm (Artix-7 `xc7a200tfbv676-1 @ 100 MHz`)
+## 3. Kết quả thực nghiệm trên Artix-7 (`xc7a200tfbv676-1 @ 100 MHz`)
 
-### Tài nguyên, Định thời & Điện năng (Post-Route)
+### 3.1. Tài nguyên, Tần số & Điện năng (Post-Implementation)
 
-| Cấu hình | LUT | FF | BRAM | DSP | Fmax | Công suất |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **IP Ascon 4-Mode (OOC)** | `1.758` (1,31%) | `807` (0,30%) | `0` | `0` | `101.85 MHz` | `39 mW` dynamic |
-| **Toàn SoC MicroBlaze** | `3.315` (2,48%) | `2.360` (0,88%) | `4` (16 KB) | `0` | `105.50 MHz` | `279 mW` total (`32 mW` Ascon) |
+| Cấu hình | Slice LUTs | Slice FFs | BRAM36 | DSP | WNS (@ 100 MHz) | Fmax | Công suất |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **IP Ascon 4-Mode (OOC Standalone)** | `1.758` (1,31%) | `807` (0,30%) | `0` | `0` | `+0.182 ns` | `101.85 MHz` | `39 mW` dynamic (`161 mW` total) |
+| **Toàn hệ thống MicroBlaze SoC** | `3.315` (2,48%) | `2.360` (0,88%) | `4` (16 KB RAM) | `0` | `+0.523 ns` | `105.50 MHz` | `279 mW` total (`32 mW` riêng Ascon IP) |
 
-- **Kiểm chứng NIST KAT:** PASS **200/200** ở Behavioral, Post-Synthesis, Post-Impl Functional và Post-Impl Timing (SDF).
+- **Kiểm chứng NIST KAT:** PASS **200/200** vector ở cả 4 mức (*Behavioral*, *Post-Synthesis*, *Post-Implementation Functional*, và *Post-Implementation Timing SDF*).
 
-### So sánh tốc độ Pure SW vs. HW/SW Co-design (`Vivado xsim` + `AXI Timer @ 100 MHz`)
+### 3.2. So sánh hiệu năng Pure SW vs. HW/SW Co-design (Đo trực tiếp trên Vivado `xsim` bằng `AXI Timer @ 100 MHz`)
 
-| Chế độ | Byte | SW Cycles | HW/SW Cycles | RTL Cycles | SW (Mbps) | HW/SW (Mbps) | Speedup | Chk |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **AEAD128-Enc** | `16 / 64 / 256` | `30.512 / 45.792 / 106.907` | `7.607 / 15.046 / 44.807` | `82 / 118 / 262` | `0.41 – 1.91` | `1.68 – 4.57` | **`2.38× – 4.01×`** | `OK` |
-| **AEAD128-Dec** | `16 / 64 / 256` | `30.592 / 45.871 / 106.987` | `8.017 / 15.457 / 45.217` | `82 / 118 / 262` | `0.41 – 1.91` | `1.59 – 4.52` | **`2.36× – 3.81×`** | `OK` |
-| **Hash256** | `16 / 64 / 256` | `54.303 / 99.808 / 281.823` | `3.710 / 7.861 / 24.470` | `98 / 182 / 518` | `0.23 – 0.72` | `3.45 – 8.36` | **`11.51× – 14.63×`** | `OK` |
-| **XOF128** | `16 / 64 / 256` | `54.303 / 99.807 / 281.823` | `3.724 / 7.876 / 24.484` | `98 / 182 / 518` | `0.23 – 0.72` | `3.43 – 8.36` | **`11.51× – 14.58×`** | `OK` |
-| **CXOF128** | `16 / 64 / 256` | `77.452 / 122.955 / 304.972` | `5.462 / 9.615 / 26.222` | `140 / 224 / 560` | `0.16 – 0.67` | `2.34 – 7.81` | **`11.63× – 14.18×`** | `OK` |
+| Chế độ | Kích thước | SW Cycles | HW/SW Cycles | Lõi RTL Cycles | SW (CpB) | HW/SW (CpB) | SW (Mbps) | HW/SW (Mbps) | Speedup (`SW/HWSW`) | Kiểm tra |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **AEAD128-Enc** | `16 B` | `30.512` | `7.607` | `82` | `1907.00` | `475.43` | `0.41` | `1.68` | **`4.01×`** | `OK` |
+| **AEAD128-Enc** | `64 B` | `45.792` | `15.046` | `118` | `715.50` | `235.09` | `1.11` | `3.40` | **`3.04×`** | `OK` |
+| **AEAD128-Enc** | `256 B` | `106.907` | `44.807` | `262` | `417.60` | `175.02` | `1.91` | `4.57` | **`2.38×`** | `OK` |
+| **AEAD128-Dec** | `16 B` | `30.592` | `8.017` | `82` | `1912.00` | `501.06` | `0.41` | `1.59` | **`3.81×`** | `OK` |
+| **AEAD128-Dec** | `64 B` | `45.871` | `15.457` | `118` | `716.73` | `241.51` | `1.11` | `3.31` | **`2.96×`** | `OK` |
+| **AEAD128-Dec** | `256 B` | `106.987` | `45.217` | `262` | `417.91` | `176.62` | `1.91` | `4.52` | **`2.36×`** | `OK` |
+| **Hash256** | `16 B` | `54.303` | `3.710` | `98` | `3393.93` | `231.87` | `0.23` | `3.45` | **`14.63×`** | `OK` |
+| **Hash256** | `64 B` | `99.808` | `7.861` | `182` | `1559.50` | `122.82` | `0.51` | `6.51` | **`12.69×`** | `OK` |
+| **Hash256** | `256 B` | `281.823` | `24.470` | `518` | `1100.87` | `95.58` | `0.72` | `8.36` | **`11.51×`** | `OK` |
+| **XOF128** | `16 B` | `54.303` | `3.724` | `98` | `3393.93` | `232.75` | `0.23` | `3.43` | **`14.58×`** | `OK` |
+| **XOF128** | `64 B` | `99.807` | `7.876` | `182` | `1559.48` | `123.06` | `0.51` | `6.50` | **`12.67×`** | `OK` |
+| **XOF128** | `256 B` | `281.823` | `24.484` | `518` | `1100.87` | `95.64` | `0.72` | `8.36` | **`11.51×`** | `OK` |
+| **CXOF128** | `16 B` | `77.452` | `5.462` | `140` | `4840.75` | `341.37` | `0.16` | `2.34` | **`14.18×`** | `OK` |
+| **CXOF128** | `64 B` | `122.955` | `9.615` | `224` | `1921.17` | `150.23` | `0.41` | `5.32` | **`12.78×`** | `OK` |
+| **CXOF128** | `256 B` | `304.972` | `26.222` | `560` | `1191.29` | `102.42` | `0.67` | `7.81` | **`11.63×`** | `OK` |
 
 ---
 
-## 4. Hướng dẫn Clone & Chạy lại (Vivado 2025.1+)
+## 4. Hướng dẫn Clone & Chạy lại trên máy khác (Yêu cầu: Vivado 2025.1+)
 
-*(Trên Windows PowerShell, thêm Vivado vào `PATH` trước nếu cần:)*
-```powershell
-$env:PATH = "D:\ProgramFiles\Vivado\2025.1.1\Vivado\bin;D:\ProgramFiles\Vivado\2025.1.1\gnu\microblaze\nt\bin;" + $env:PATH
-```
+> **Lưu ý trên Windows PowerShell:** Nếu chưa thêm Vivado vào biến môi trường `PATH`, chạy trước 1 dòng sau (đổi đường dẫn theo máy bạn):
+> ```powershell
+> $env:PATH = "D:\ProgramFiles\Vivado\2025.1.1\Vivado\bin;D:\ProgramFiles\Vivado\2025.1.1\gnu\microblaze\nt\bin;" + $env:PATH
+> ```
 
-**1. Mô phỏng kiểm chứng RTL (`200/200` NIST KAT):**
+### Luồng 1: Chạy kiểm chứng RTL `200/200` NIST KAT (~10 giây)
 ```bash
 xvlog -sv rtl/ascon_pkg.sv rtl/register.sv rtl/asconp.sv rtl/ascon_core.sv rtl/ascon_axil_core.sv
 xvlog rtl/ascon_axil_wrapper.v
@@ -84,14 +167,22 @@ xelab tb_ascon_axil_kat -s kat_sim
 xsim kat_sim -runall
 ```
 
-**2. Tổng hợp OOC & Đóng gói IP:**
+### Luồng 2: Tổng hợp & Đi dây OOC trên Artix-7 + Đóng gói IP
 ```bash
 vivado -mode batch -source scripts/synth_ooc_artix7.tcl
 vivado -mode batch -source scripts/package_ascon_axil.tcl
 ```
 
-**3. Dựng lại toàn bộ SoC & Chạy Benchmark SW vs. HW/SW:**
-```bash
-vivado -mode batch -source scripts/create_soc_ascon.tcl
-```
-Sau đó mở `build_soc/Ascon_SoC.xpr` trong Vivado → **`Run Simulation → Run Behavioral Simulation`** → gõ **`run all`** trong **Tcl Console**.
+### Luồng 3: Tái dựng toàn bộ SoC MicroBlaze & Chạy Benchmark SW vs. HW/SW (`xsim`)
+1. Dựng project SoC tự động (tạo `build_soc/Ascon_SoC.xpr`, tự nối Block Design + gắn `tb_soc_benchmark.sv` + nạp sẵn `sw/ascon_bench.elf`):
+   ```bash
+   vivado -mode batch -source scripts/create_soc_ascon.tcl
+   ```
+2. Mở `build_soc/Ascon_SoC.xpr` bằng **Vivado** → bấm **`Run Simulation → Run Behavioral Simulation`** → gõ **`run all`** trong **Tcl Console** để thu lại đầy đủ bảng 15/15 phép đo.
+3. *(Tùy chọn)* Nếu muốn sửa code C trong `sw/main_benchmark_sim.c` và biên dịch lại `sw/ascon_bench.elf` bằng `mb-gcc` đi kèm Vivado:
+   ```powershell
+   mb-gcc -mlittle-endian "-mcpu=v11.0" -mxl-soft-mul -mxl-soft-div -O2 -nostdlib -ffreestanding `
+     -Isw/mb_baremetal -Isw -T sw/mb_baremetal/lscript.ld `
+     sw/mb_baremetal/crt0.S sw/mb_baremetal/libc_min.c sw/main_benchmark_sim.c `
+     -lgcc -o sw/ascon_bench.elf
+   ```
