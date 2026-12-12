@@ -42,11 +42,13 @@ apply_bd_automation -rule xilinx.com:bd_rule:microblaze -config { \
     cores {1} debug_module {Debug Only} ecc {None} local_mem {64KB} preset {None} \
 } [get_bd_cells microblaze_0]
 
-# Connect clock & reset external ports
+# Connect clock & reset external ports (clk_wiz_0/locked -> dcm_locked is auto-connected by apply_bd_automation)
 connect_bd_net [get_bd_ports clk_100MHz] [get_bd_pins clk_wiz_0/clk_in1]
 connect_bd_net [get_bd_ports reset_rtl_0] [get_bd_pins clk_wiz_0/resetn]
 connect_bd_net [get_bd_ports reset_rtl_0] [get_bd_pins rst_clk_wiz_0_100M/ext_reset_in]
-connect_bd_net [get_bd_pins clk_wiz_0/locked] [get_bd_pins rst_clk_wiz_0_100M/dcm_locked]
+if {[llength [get_bd_nets -quiet -of_objects [get_bd_pins rst_clk_wiz_0_100M/dcm_locked]]] == 0} {
+    connect_bd_net [get_bd_pins clk_wiz_0/locked] [get_bd_pins rst_clk_wiz_0_100M/dcm_locked]
+}
 
 puts "=== \[3/6\] Instantiating Ascon 4-Mode IP, AXI Uartlite, and AXI Timer ==="
 create_bd_cell -type ip -vlnv user.org:crypto:ascon_sp800_232_axil:1.0 ascon_sp800_232_axil_0
